@@ -12,6 +12,7 @@ export const patchRequests = pgTable("patch_requests", {
   bobNumber: text("bob_number").notNull(),
   status: text("status").notNull().default("in_progress"), // in_progress, completed, failed
   gitlabPipelineId: text("gitlab_pipeline_id"),
+  baseImageVersion: text("base_image_version").default("NA"), // Base image version from artifacts
   timestamp: timestamp("timestamp").notNull().defaultNow(),
 });
 

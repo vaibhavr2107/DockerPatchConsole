@@ -17,6 +17,7 @@ interface PatchRequest {
   dockerfilePath: string;
   status: string;
   gitlabPipelineId?: string;
+  baseImageVersion?: string;
   timestamp: string;
 }
 
@@ -192,6 +193,9 @@ export default function PatchRequestsTable() {
                   Status
                 </TableHead>
                 <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Base Image Version
+                </TableHead>
+                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Timestamp
                 </TableHead>
                 <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -202,7 +206,7 @@ export default function PatchRequestsTable() {
             <TableBody>
               {requests.length === 0 && !isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                  <TableCell colSpan={7} className="px-6 py-8 text-center text-gray-500">
                     No patch requests found. Create your first patch request using the form above.
                   </TableCell>
                 </TableRow>
@@ -223,6 +227,11 @@ export default function PatchRequestsTable() {
                     </TableCell>
                     <TableCell className="px-6 py-4 whitespace-nowrap">
                       <StatusBadge status={request.status} />
+                    </TableCell>
+                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <Badge variant={request.baseImageVersion && request.baseImageVersion !== "NA" ? "default" : "secondary"}>
+                        {request.baseImageVersion || "NA"}
+                      </Badge>
                     </TableCell>
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(request.timestamp).toLocaleString()}

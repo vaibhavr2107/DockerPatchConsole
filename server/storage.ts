@@ -1,16 +1,14 @@
 import { type PatchRequest, type InsertPatchRequest, type PipelineArtifact, type InsertPipelineArtifact } from "@shared/schema";
 import { randomUUID } from "crypto";
 import fs from "fs/promises";
-import path from "path";
-
-const DATA_FILE = path.join(process.cwd(), "patch-requests.json");
-const ARTIFACTS_FILE = path.join(process.cwd(), "pipeline-artifacts.json");
+import config from "./config";
 
 export interface IStorage {
   getPatchRequest(id: string): Promise<PatchRequest | undefined>;
   getAllPatchRequests(): Promise<PatchRequest[]>;
   createPatchRequest(request: InsertPatchRequest): Promise<PatchRequest>;
   updatePatchRequest(id: string, updates: Partial<PatchRequest>): Promise<PatchRequest | undefined>;
+  updateBaseImageVersion(id: string, version: string): Promise<PatchRequest | undefined>;
   
   // Artifact storage methods
   createArtifact(artifact: InsertPipelineArtifact): Promise<PipelineArtifact>;
@@ -21,7 +19,7 @@ export interface IStorage {
 export class FileStorage implements IStorage {
   private async readData(): Promise<PatchRequest[]> {
     try {
-      const data = await fs.readFile(DATA_FILE, 'utf-8');
+      const data = await fs.readFile(config.storage.dataFile, 'utf-8');
       return JSON.parse(data);
     } catch (error) {
       // File doesn't exist or is invalid, return empty array
@@ -30,12 +28,12 @@ export class FileStorage implements IStorage {
   }
 
   private async writeData(data: PatchRequest[]): Promise<void> {
-    await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    await fs.writeFile(config.storage.dataFile, JSON.stringify(data, null, 2), 'utf-8');
   }
 
   private async readArtifacts(): Promise<PipelineArtifact[]> {
     try {
-      const data = await fs.readFile(ARTIFACTS_FILE, 'utf-8');
+      const data = await fs.readFile(config.storage.artifactsFile, 'utf-8');
       return JSON.parse(data);
     } catch (error) {
       // File doesn't exist or is invalid, return empty array
@@ -44,7 +42,7 @@ export class FileStorage implements IStorage {
   }
 
   private async writeArtifacts(data: PipelineArtifact[]): Promise<void> {
-    await fs.writeFile(ARTIFACTS_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    await fs.writeFile(config.storage.artifactsFile, JSON.stringify(data, null, 2), 'utf-8');
   }
 
   async getPatchRequest(id: string): Promise<PatchRequest | undefined> {
@@ -111,6 +109,10 @@ export class FileStorage implements IStorage {
 
   async getAllArtifacts(): Promise<PipelineArtifact[]> {
     return await this.readArtifacts();
+  }
+
+  async updateBaseImageVersion(id: string, version: string): Promise<PatchRequest | undefined> {
+    return await this.updatePatchRequest(id, { baseImageVersion: version });
   }
 }
 

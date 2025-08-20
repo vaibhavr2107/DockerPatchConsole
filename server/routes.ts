@@ -3,20 +3,18 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { triggerPatchSchema } from "@shared/schema";
 import { z } from "zod";
+import { downloadAndProcessArtifact, checkIfArtifactExists } from "./artifactProcessor";
 
-// GitLab API configuration
-const GITLAB_URL = process.env.GITLAB_URL || "https://gitlab.com";
-const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "glpat-YQqq1InjkqWW2XCH61WM1m86MQp1OmhxaHhqCw.01.120ji42l3";
-const GITLAB_PROJECT_ID = process.env.GITLAB_PROJECT_ID || "73472795";
+import config from "./config";
 
 async function validateGitLabToken() {
   console.log("🔍 Validating GitLab token permissions...");
   
   try {
     // Check if we can access the project
-    const projectResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}`, {
+    const projectResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}`, {
       headers: {
-        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        'Authorization': `Bearer ${config.gitlab.token}`,
       },
     });
 
@@ -28,9 +26,9 @@ async function validateGitLabToken() {
     console.log(`✅ Project access confirmed: ${project.name}`);
 
     // Check user permissions on the project
-    const userResponse = await fetch(`${GITLAB_URL}/api/v4/user`, {
+    const userResponse = await fetch(`${config.gitlab.url}/api/v4/user`, {
       headers: {
-        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        'Authorization': `Bearer ${config.gitlab.token}`,
       },
     });
 
@@ -42,9 +40,9 @@ async function validateGitLabToken() {
     console.log(`✅ Token validated for user: ${user.username}`);
 
     // Check project member permissions
-    const memberResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/members/${user.id}`, {
+    const memberResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/members/${user.id}`, {
       headers: {
-        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        'Authorization': `Bearer ${config.gitlab.token}`,
       },
     });
 
@@ -70,10 +68,10 @@ async function validateGitLabToken() {
 async function triggerGitLabPipeline(variables: Record<string, string>) {
   // First, try creating pipeline with variables (requires higher permissions)
   try {
-    const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
+    const response = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/pipeline`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        'Authorization': `Bearer ${config.gitlab.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -98,10 +96,10 @@ async function triggerGitLabPipeline(variables: Record<string, string>) {
       console.log('⚠️  Falling back to basic pipeline creation without variables...');
       
       // Create a basic pipeline without variables
-      const basicResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
+      const basicResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/pipeline`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${GITLAB_TOKEN}`,
+          'Authorization': `Bearer ${config.gitlab.token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -127,9 +125,9 @@ async function triggerGitLabPipeline(variables: Record<string, string>) {
 }
 
 async function getGitLabPipelineStatus(pipelineId: string) {
-  const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipelines/${pipelineId}`, {
+  const response = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/pipelines/${pipelineId}`, {
     headers: {
-      'Authorization': `Bearer ${GITLAB_TOKEN}`,
+      'Authorization': `Bearer ${config.gitlab.token}`,
     },
   });
 
@@ -265,6 +263,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (localStatus !== patchRequest.status) {
             await storage.updatePatchRequest(id, { status: localStatus });
             patchRequest.status = localStatus;
+            
+            // Automatically fetch artifacts if pipeline is completed and artifacts haven't been downloaded yet
+            if (localStatus === "completed") {
+              const artifactExists = await checkIfArtifactExists(patchRequest.gitlabPipelineId);
+              if (!artifactExists) {
+                try {
+                  console.log(`🔄 Auto-fetching artifacts for completed pipeline ${patchRequest.gitlabPipelineId}`);
+                  
+                  // Get pipeline jobs
+                  const jobsResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/pipelines/${patchRequest.gitlabPipelineId}/jobs`, {
+                    headers: {
+                      'Authorization': `Bearer ${config.gitlab.token}`,
+                    },
+                  });
+
+                  if (jobsResponse.ok) {
+                    const jobs = await jobsResponse.json();
+                    
+                    // Look for jobs with artifacts
+                    for (const job of jobs) {
+                      try {
+                        const artifactsResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`, {
+                          method: 'HEAD',
+                          headers: {
+                            'Authorization': `Bearer ${config.gitlab.token}`,
+                          },
+                        });
+
+                        if (artifactsResponse.ok) {
+                          const downloadUrl = `${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`;
+                          const processedArtifact = await downloadAndProcessArtifact(
+                            patchRequest.gitlabPipelineId,
+                            downloadUrl,
+                            config.gitlab.token
+                          );
+                          
+                          // Update the patch request with the base image version
+                          await storage.updateBaseImageVersion(patchRequest.id, processedArtifact.baseImageVersion);
+                          
+                          // Store the artifact data
+                          await storage.createArtifact({
+                            pipelineId: patchRequest.gitlabPipelineId,
+                            artifactData: JSON.stringify({
+                              pipelineId: patchRequest.gitlabPipelineId,
+                              patchRequestId: id,
+                              baseImageVersion: processedArtifact.baseImageVersion,
+                              autoFetched: true,
+                              jobId: job.id,
+                              jobName: job.name,
+                            }),
+                          });
+                          
+                          console.log(`✅ Auto-fetched artifacts and found base image version: ${processedArtifact.baseImageVersion}`);
+                          break; // Only process the first job with artifacts
+                        }
+                      } catch (error) {
+                        console.error(`Error auto-fetching artifacts for job ${job.id}:`, error);
+                      }
+                    }
+                  }
+                } catch (error) {
+                  console.error("Error auto-fetching artifacts:", error);
+                  // Don't fail the status update if artifact fetching fails
+                }
+              }
+            }
           }
         } catch (gitlabError) {
           console.error("Error fetching GitLab pipeline status:", gitlabError);
@@ -281,6 +345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         serviceName: patchRequest.serviceName,
         bobNumber: patchRequest.bobNumber,
         dockerfilePath: patchRequest.dockerfilePath,
+        baseImageVersion: patchRequest.baseImageVersion || "NA",
         timestamp: patchRequest.timestamp,
       });
     } catch (error) {
@@ -311,6 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           dockerfilePath: request.dockerfilePath,
           status: request.status,
           gitlabPipelineId: request.gitlabPipelineId,
+          baseImageVersion: request.baseImageVersion || "NA",
           timestamp: request.timestamp,
         })),
       });
@@ -462,20 +528,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Check if we already have artifacts for this pipeline
-      const existingArtifact = await storage.getArtifactByPipelineId(patchRequest.gitlabPipelineId);
-      if (existingArtifact) {
+      // Check if we already have artifacts downloaded for this pipeline
+      const artifactExists = await checkIfArtifactExists(patchRequest.gitlabPipelineId);
+      if (artifactExists) {
+        const existingArtifact = await storage.getArtifactByPipelineId(patchRequest.gitlabPipelineId);
         return res.json({
           success: true,
-          message: "Artifacts already fetched",
+          message: "Artifacts already downloaded and processed",
           artifact: existingArtifact,
         });
       }
 
       // Get pipeline jobs
-      const jobsResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipelines/${patchRequest.gitlabPipelineId}/jobs`, {
+      const jobsResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/pipelines/${patchRequest.gitlabPipelineId}/jobs`, {
         headers: {
-          'Authorization': `Bearer ${GITLAB_TOKEN}`,
+          'Authorization': `Bearer ${config.gitlab.token}`,
         },
       });
 
@@ -490,34 +557,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const job of jobs) {
         try {
           // Check if job has artifacts
-          const artifactsResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}/artifacts`, {
+          const artifactsResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`, {
             method: 'HEAD',
             headers: {
-              'Authorization': `Bearer ${GITLAB_TOKEN}`,
+              'Authorization': `Bearer ${config.gitlab.token}`,
             },
           });
 
           if (artifactsResponse.ok) {
             // Get artifact info
-            const artifactInfoResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}`, {
+            const artifactInfoResponse = await fetch(`${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}`, {
               headers: {
-                'Authorization': `Bearer ${GITLAB_TOKEN}`,
+                'Authorization': `Bearer ${config.gitlab.token}`,
               },
             });
 
             if (artifactInfoResponse.ok) {
               const jobDetails = await artifactInfoResponse.json();
               
-              artifactData.push({
-                jobId: job.id,
-                jobName: job.name,
-                jobStatus: job.status,
-                stage: job.stage,
-                webUrl: job.web_url,
-                artifacts: jobDetails.artifacts || [],
-                downloadUrl: `${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}/artifacts`,
-                hasArtifacts: true,
-              });
+              // For each job with artifacts, download and process them
+              if (jobDetails.artifacts && jobDetails.artifacts.length > 0) {
+                try {
+                  const downloadUrl = `${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`;
+                  const processedArtifact = await downloadAndProcessArtifact(
+                    patchRequest.gitlabPipelineId,
+                    downloadUrl,
+                    config.gitlab.token
+                  );
+                  
+                  // Update the patch request with the base image version
+                  await storage.updateBaseImageVersion(patchRequest.id, processedArtifact.baseImageVersion);
+                  
+                  artifactData.push({
+                    jobId: job.id,
+                    jobName: job.name,
+                    jobStatus: job.status,
+                    stage: job.stage,
+                    webUrl: job.web_url,
+                    artifacts: jobDetails.artifacts || [],
+                    downloadUrl,
+                    hasArtifacts: true,
+                    baseImageVersion: processedArtifact.baseImageVersion,
+                    extractedPath: processedArtifact.extractedPath,
+                    variablesFound: processedArtifact.variablesFound,
+                  });
+                  
+                  // If we found the base image version, break out of the loop
+                  if (processedArtifact.baseImageVersion !== "NA") {
+                    break;
+                  }
+                } catch (downloadError) {
+                  console.error(`Error downloading artifacts for job ${job.id}:`, downloadError);
+                  artifactData.push({
+                    jobId: job.id,
+                    jobName: job.name,
+                    jobStatus: job.status,
+                    stage: job.stage,
+                    webUrl: job.web_url,
+                    artifacts: jobDetails.artifacts || [],
+                    downloadUrl: `${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`,
+                    hasArtifacts: true,
+                    error: downloadError.message,
+                  });
+                }
+              } else {
+                artifactData.push({
+                  jobId: job.id,
+                  jobName: job.name,
+                  jobStatus: job.status,
+                  stage: job.stage,
+                  webUrl: job.web_url,
+                  artifacts: jobDetails.artifacts || [],
+                  downloadUrl: `${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`,
+                  hasArtifacts: true,
+                });
+              }
             }
           }
         } catch (jobError) {
@@ -540,7 +654,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         success: true,
-        message: `Found artifacts in ${artifactData.length} out of ${jobs.length} jobs`,
+        message: `Downloaded and processed artifacts from ${artifactData.length} out of ${jobs.length} jobs`,
         artifact,
         artifactData: JSON.parse(artifact.artifactData),
       });

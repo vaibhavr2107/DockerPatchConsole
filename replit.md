@@ -27,17 +27,18 @@ Preferred communication style: Simple, everyday language.
 - **Current**: File-based storage using JSON for patch request and artifact persistence
 - **Schema**: Drizzle ORM configured for PostgreSQL migration path with patch requests and pipeline artifacts tables
 - **Data Model**: 
-  - Patch requests contain service name, credentials, Docker configuration, status tracking, and GitLab pipeline references
+  - Patch requests contain service name, credentials, Docker configuration, status tracking, GitLab pipeline references, and base image version
   - Pipeline artifacts contain pipeline ID, artifact data (JSON), and fetch timestamp with unique ID as primary key
+- **Artifact Processing**: Automatic zip download to `data/artifacts/:pipelineId/` directory structure with extraction and base image version detection
 
 ### API Structure
 - **RESTful Endpoints**: 
   - POST `/api/gitlab/docker-patch` - Create new patch request and trigger pipeline
-  - GET `/api/gitlab/docker-patch` - Retrieve all patch requests
-  - GET `/api/gitlab/docker-patch/:id/status` - Check individual request status
+  - GET `/api/gitlab/docker-patch` - Retrieve all patch requests with base image versions
+  - GET `/api/gitlab/docker-patch/:id/status` - Check individual request status and auto-fetch artifacts when completed
   - POST `/api/gitlab/docker-patch/:id/retrigger` - Retrigger pipeline for specific request
   - POST `/api/gitlab/docker-patch/trigger-all` - Trigger pipelines for all requests
-  - POST `/api/gitlab/docker-patch/:id/fetch-artifacts` - Fetch and store pipeline artifacts
+  - POST `/api/gitlab/docker-patch/:id/fetch-artifacts` - Download, extract zip artifacts, and extract base image version
   - GET `/api/gitlab/artifacts` - Retrieve all stored artifacts
   - GET `/api/gitlab/artifacts/:pipelineId` - Get artifacts for specific pipeline
 - **Error Handling**: Centralized error middleware with structured JSON responses
@@ -53,9 +54,10 @@ Preferred communication style: Simple, everyday language.
 ### GitLab Integration
 - **GitLab API**: Automated pipeline triggering and status monitoring
 - **Pipeline Variables**: Service credentials and configuration passed as environment variables (with fallback for permission issues)
-- **Status Tracking**: Real-time pipeline status updates through GitLab API polling
-- **Artifact Management**: Automatic fetching and storage of pipeline artifacts from successful builds
+- **Status Tracking**: Real-time pipeline status updates through GitLab API polling with automatic artifact fetching
+- **Artifact Management**: Automatic zip download, extraction, and base image version detection from `variables_output.json`
 - **Bulk Operations**: Support for triggering all pipelines simultaneously
+- **Configuration**: Centralized config management in `server/config.ts` for all GitLab and application settings
 
 ### Database Services
 - **Neon Database**: PostgreSQL hosting service for production deployment
