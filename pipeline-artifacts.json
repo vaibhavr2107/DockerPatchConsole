@@ -4,5 +4,23 @@
     "artifactData": "{\"pipelineId\":\"1994859835\",\"patchRequestId\":\"d013376b-b758-44aa-80a8-116e738a5624\",\"jobs\":[],\"totalJobs\":2,\"jobsWithArtifacts\":0}",
     "id": "be9a9a30-cfa7-434c-b9f5-7266efb0b415",
     "fetchedAt": "2025-08-20T20:35:59.500Z"
+  },
+  {
+    "pipelineId": "1994870947",
+    "artifactData": "{\"pipelineId\":\"1994870947\",\"patchRequestId\":\"d013376b-b758-44aa-80a8-116e738a5624\",\"jobs\":[{\"jobId\":11085376236,\"jobName\":\"print-variables-dev\",\"jobStatus\":\"success\",\"stage\":\"print\",\"webUrl\":\"https://gitlab.com/vaibhavrblog2-group/vaibhavrblog2-project/-/jobs/11085376236\",\"artifacts\":[{\"file_type\":\"archive\",\"size\":657,\"filename\":\"artifacts.zip\",\"file_format\":\"zip\"},{\"file_type\":\"metadata\",\"size\":196,\"filename\":\"metadata.gz\",\"file_format\":\"gzip\"}],\"downloadUrl\":\"https://gitlab.com//api/v4/projects/73472795/jobs/11085376236/artifacts\",\"hasArtifacts\":true}],\"totalJobs\":1,\"jobsWithArtifacts\":1}",
+    "id": "50db641f-2c3f-47eb-b2e3-826cecaee610",
+    "fetchedAt": "2025-08-20T20:38:06.966Z"
+  },
+  {
+    "pipelineId": "1994859796",
+    "artifactData": "{\"pipelineId\":\"1994859796\",\"patchRequestId\":\"fdebe34c-64cf-4df7-b81c-62b6e7fa2d9b\",\"jobs\":[],\"totalJobs\":2,\"jobsWithArtifacts\":0}",
+    "id": "d1847f64-399c-4f89-a29b-0a5785da1bd1",
+    "fetchedAt": "2025-08-20T20:38:17.870Z"
+  },
+  {
+    "pipelineId": "1994873409",
+    "artifactData": "{\"pipelineId\":\"1994873409\",\"patchRequestId\":\"d013376b-b758-44aa-80a8-116e738a5624\",\"jobs\":[{\"jobId\":11085394711,\"jobName\":\"print-variables-dev\",\"jobStatus\":\"success\",\"stage\":\"print\",\"webUrl\":\"https://gitlab.com/vaibhavrblog2-group/vaibhavrblog2-project/-/jobs/11085394711\",\"artifacts\":[{\"file_type\":\"archive\",\"size\":657,\"filename\":\"artifacts.zip\",\"file_format\":\"zip\"},{\"file_type\":\"metadata\",\"size\":197,\"filename\":\"metadata.gz\",\"file_format\":\"gzip\"}],\"downloadUrl\":\"https://gitlab.com//api/v4/projects/73472795/jobs/11085394711/artifacts\",\"hasArtifacts\":true}],\"totalJobs\":1,\"jobsWithArtifacts\":1}",
+    "id": "b0ef8225-83fd-4cd3-b579-42c287d45a5e",
+    "fetchedAt": "2025-08-20T20:39:54.699Z"
   }
 ]

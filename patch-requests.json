@@ -39,8 +39,8 @@
     "dockerfilePath": "/Dockerfilepath",
     "bobNumber": "21123",
     "id": "d013376b-b758-44aa-80a8-116e738a5624",
-    "status": "in_progress",
-    "gitlabPipelineId": "1994870947",
+    "status": "completed",
+    "gitlabPipelineId": "1994873409",
     "timestamp": "2025-08-20T20:13:29.231Z"
   }
 ]
