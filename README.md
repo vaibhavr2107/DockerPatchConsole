@@ -49,22 +49,27 @@ The application will be available at `http://localhost:5000`
 
 ### Installation
 
-1. Install dependencies:
+1. Clone or download the project
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-2. Set up environment variables:
+3. Set up environment variables:
 ```bash
-# Create .env file with:
-GITLAB_URL=https://gitlab.com
-GITLAB_TOKEN=your_gitlab_token
-GITLAB_PROJECT_ID=your_project_id
+# Copy the sample environment file
+cp .env-sample .env
+
+# Edit .env with your GitLab credentials:
+# - GITLAB_TOKEN: Your GitLab Personal Access Token
+# - GITLAB_PROJECT_ID: Your GitLab Project ID (numeric)
+# - GITLAB_GROUP and GITLAB_PROJECT: Your group/project names
 ```
 
-3. Start the development server:
+4. Start the development server:
 ```bash
-npm run dev
+./start.sh
+# or manually: npm run dev
 ```
 
 The application will be available at `http://localhost:5000`

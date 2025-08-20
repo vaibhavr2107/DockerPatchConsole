@@ -35,18 +35,38 @@ if [ ! -d "node_modules" ]; then
     echo ""
 fi
 
-# Check for environment variables
+# Check for environment configuration
 echo "🔧 Environment Configuration:"
-if [ -z "$GITLAB_TOKEN" ]; then
-    echo "⚠️  GITLAB_TOKEN not set - GitLab integration will not work"
-else
-    echo "✅ GITLAB_TOKEN configured"
-fi
 
-if [ -z "$GITLAB_PROJECT_ID" ]; then
-    echo "⚠️  GITLAB_PROJECT_ID not set - using default project ID"
+# Check if .env file exists
+if [ ! -f ".env" ]; then
+    echo "⚠️  .env file not found"
+    if [ -f ".env-sample" ]; then
+        echo "📋 Found .env-sample file. Copy it to .env and configure your settings:"
+        echo "   cp .env-sample .env"
+        echo "   # Then edit .env with your GitLab credentials"
+    fi
+    echo ""
 else
-    echo "✅ GITLAB_PROJECT_ID configured"
+    echo "✅ .env file found"
+    
+    # Load environment variables
+    if [ -f ".env" ]; then
+        export $(cat .env | grep -v '^#' | xargs)
+    fi
+    
+    # Check critical variables
+    if [ -z "$GITLAB_TOKEN" ]; then
+        echo "⚠️  GITLAB_TOKEN not set - GitLab integration will not work"
+    else
+        echo "✅ GITLAB_TOKEN configured"
+    fi
+
+    if [ -z "$GITLAB_PROJECT_ID" ]; then
+        echo "⚠️  GITLAB_PROJECT_ID not set - using default project ID"
+    else
+        echo "✅ GITLAB_PROJECT_ID configured"
+    fi
 fi
 echo ""
 

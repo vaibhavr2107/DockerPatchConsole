@@ -37,6 +37,8 @@ Preferred communication style: Simple, everyday language.
 - **Side-by-Side Layout**: Form sidebar (20%) with main content area (80%) for optimal workflow
 - **3-Dot Actions Menu**: Organized edit, GitLab, artifacts, and delete actions in dropdown
 - **Configurable Columns**: Toggle visibility of any table column except Actions via Settings dropdown
+- **Environment Setup**: Created comprehensive .env-sample file with all configuration options
+- **Start Script**: Enhanced start.sh with environment validation and .env checking
 - **Horizontal Scrolling**: Sticky action column with scrollable content area
 - **OpenShift Branding**: Updated form placeholders from GitLab to OpenShift terminology
 
