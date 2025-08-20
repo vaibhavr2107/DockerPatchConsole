@@ -617,7 +617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     artifacts: jobDetails.artifacts || [],
                     downloadUrl: `${config.gitlab.url}/api/v4/projects/${config.gitlab.projectId}/jobs/${job.id}/artifacts`,
                     hasArtifacts: true,
-                    error: downloadError.message,
+                    error: downloadError instanceof Error ? downloadError.message : String(downloadError),
                   });
                 }
               } else {

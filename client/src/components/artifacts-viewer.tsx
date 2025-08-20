@@ -34,11 +34,29 @@ interface ArtifactsResponse {
 }
 
 export default function ArtifactsViewer() {
-  const { data, isLoading } = useQuery<ArtifactsResponse>({
+  const { data, isLoading, error } = useQuery<ArtifactsResponse>({
     queryKey: ["/api/gitlab/artifacts"],
   });
 
   const artifacts = data?.artifacts || [];
+
+  if (error) {
+    return (
+      <Card className="mt-8">
+        <CardHeader>
+          <div className="flex items-center">
+            <Package className="h-5 w-5 text-red-600 mr-2" />
+            <h2 className="text-lg font-medium text-gray-900">Pipeline Artifacts</h2>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-red-500">
+            Error loading artifacts: {error instanceof Error ? error.message : 'Unknown error'}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -83,7 +101,7 @@ export default function ArtifactsViewer() {
                       Pipeline: {artifact.pipelineId}
                     </h3>
                     <p className="text-xs text-gray-500 mt-1">
-                      Request ID: {artifact.artifactData.patchRequestId}
+                      Request ID: {artifact.artifactData?.patchRequestId || 'N/A'}
                     </p>
                     <div className="flex items-center mt-2 text-xs text-gray-500">
                       <Clock className="h-3 w-3 mr-1" />
@@ -92,12 +110,12 @@ export default function ArtifactsViewer() {
                   </div>
                   <div className="text-right">
                     <Badge variant="outline" className="text-xs">
-                      {artifact.artifactData.jobsWithArtifacts} / {artifact.artifactData.totalJobs} jobs with artifacts
+                      {artifact.artifactData?.jobsWithArtifacts || 0} / {artifact.artifactData?.totalJobs || 0} jobs with artifacts
                     </Badge>
                   </div>
                 </div>
 
-                {artifact.artifactData.jobs.length > 0 ? (
+                {artifact.artifactData?.jobs && artifact.artifactData.jobs.length > 0 ? (
                   <div className="space-y-3">
                     {artifact.artifactData.jobs.map((job) => (
                       <div key={job.jobId} className="bg-gray-50 rounded-lg p-4">
@@ -149,7 +167,7 @@ export default function ArtifactsViewer() {
                           </div>
                         </div>
                         
-                        {job.artifacts && job.artifacts.length > 0 && (
+                        {job.artifacts && Array.isArray(job.artifacts) && job.artifacts.length > 0 && (
                           <div className="mt-3 pt-3 border-t border-gray-200">
                             <h5 className="text-xs font-medium text-gray-700 mb-2">Artifact Files:</h5>
                             <div className="space-y-1">
