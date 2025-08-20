@@ -34,5 +34,11 @@
     "artifactData": "{\"pipelineId\":\"1994908287\",\"patchRequestId\":\"220a4af3-8cac-49dd-a484-07c8b3c6378c\",\"baseImageVersion\":\"NA\",\"autoFetched\":true,\"jobId\":11085621058,\"jobName\":\"print-variables-dev\"}",
     "id": "5cc5c9fd-e5cd-4bc8-93ed-cf0428ad4322",
     "fetchedAt": "2025-08-20T21:07:05.707Z"
+  },
+  {
+    "pipelineId": "1994921833",
+    "artifactData": "{\"pipelineId\":\"1994921833\",\"patchRequestId\":\"7dc10ff5-c552-4d86-8a43-6d816897e2a2\",\"baseImageVersion\":\"6.0.3\",\"autoFetched\":true,\"jobId\":11085706866,\"jobName\":\"print-variables-dev\"}",
+    "id": "1e3c71af-cfaf-4df1-ac8a-1b9bb6910397",
+    "fetchedAt": "2025-08-20T21:18:17.114Z"
   }
 ]
