@@ -30,6 +30,7 @@ Preferred communication style: Simple, everyday language.
 - **GitLab URL Fix**: Updated links to use actual project name (vaibhavrblog2-group/vaibhavrblog2-project)
 - **Table Enhancement**: Added username and dockerfile path columns with fixed action column on right
 - **Horizontal Scrolling**: Implemented sticky action column with scrollable content area
+- **Configurable Columns**: Added column visibility toggle system with Settings dropdown menu
 
 ## System Architecture
 

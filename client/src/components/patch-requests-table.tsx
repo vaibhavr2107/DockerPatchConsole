@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download, MoreVertical } from "lucide-react";
+import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download, MoreVertical, Settings } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import StatusBadge from "@/components/ui/status-badge";
 import RequestActionsMenu from "@/components/request-actions-menu";
 
@@ -28,9 +29,23 @@ interface PatchRequestsResponse {
   requests: PatchRequest[];
 }
 
+// Column configuration - can be moved to settings/preferences later
+const COLUMN_CONFIG = {
+  id: { label: "ID", visible: true },
+  serviceName: { label: "Service Name", visible: true },
+  username: { label: "Username", visible: false }, // Demo: initially hidden
+  dockerfilePath: { label: "Dockerfile Path", visible: false }, // Demo: initially hidden
+  bobNumber: { label: "BOB Number", visible: true },
+  status: { label: "Status", visible: true },
+  baseImageVersion: { label: "Base Image Version", visible: true },
+  timestamp: { label: "Timestamp", visible: true },
+  // actions column is always visible and not configurable
+};
+
 export default function PatchRequestsTable() {
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
   const [retriggeringId, setRetriggeringId] = useState<string | null>(null);
+  const [columnConfig, setColumnConfig] = useState(COLUMN_CONFIG);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -121,9 +136,22 @@ export default function PatchRequestsTable() {
     triggerAllMutation.mutate();
   };
 
+  const toggleColumn = (columnKey: keyof typeof COLUMN_CONFIG) => {
+    setColumnConfig(prev => ({
+      ...prev,
+      [columnKey]: {
+        ...prev[columnKey],
+        visible: !prev[columnKey].visible
+      }
+    }));
+  };
+
 
 
   const requests = data?.requests || [];
+  
+  // Get visible columns for dynamic colSpan calculation
+  const visibleColumnsCount = Object.values(columnConfig).filter(col => col.visible).length + 1; // +1 for actions
 
   return (
     <Card>
@@ -134,6 +162,31 @@ export default function PatchRequestsTable() {
             <h2 className="text-lg font-medium text-gray-900">Patch Requests History</h2>
           </div>
           <div className="flex items-center space-x-3">
+            {/* Column Toggle Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="inline-flex items-center"
+                >
+                  <Settings className="h-4 w-4 mr-1" />
+                  Columns
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                {Object.entries(columnConfig).map(([key, config]) => (
+                  <DropdownMenuCheckboxItem
+                    key={key}
+                    checked={config.visible}
+                    onCheckedChange={() => toggleColumn(key as keyof typeof COLUMN_CONFIG)}
+                  >
+                    {config.label}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
             <Button
               variant="default"
               size="sm"
@@ -164,30 +217,46 @@ export default function PatchRequestsTable() {
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  ID
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Service Name
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Username
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Dockerfile Path
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  BOB Number
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Base Image Version
-                </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Timestamp
-                </TableHead>
+                {columnConfig.id.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    ID
+                  </TableHead>
+                )}
+                {columnConfig.serviceName.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Service Name
+                  </TableHead>
+                )}
+                {columnConfig.username.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Username
+                  </TableHead>
+                )}
+                {columnConfig.dockerfilePath.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Dockerfile Path
+                  </TableHead>
+                )}
+                {columnConfig.bobNumber.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    BOB Number
+                  </TableHead>
+                )}
+                {columnConfig.status.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </TableHead>
+                )}
+                {columnConfig.baseImageVersion.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Base Image Version
+                  </TableHead>
+                )}
+                {columnConfig.timestamp.visible && (
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Timestamp
+                  </TableHead>
+                )}
                 <TableHead className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider sticky right-0 bg-gray-50 border-l border-gray-200">
                   Actions
                 </TableHead>
@@ -196,44 +265,60 @@ export default function PatchRequestsTable() {
             <TableBody>
               {requests.length === 0 && !isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="px-6 py-8 text-center text-gray-500">
+                  <TableCell colSpan={visibleColumnsCount} className="px-6 py-8 text-center text-gray-500">
                     No patch requests found. Create your first patch request using the form above.
                   </TableCell>
                 </TableRow>
               ) : (
                 requests.map((request) => (
                   <TableRow key={request.id} className="hover:bg-gray-50">
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
-                      {request.id.slice(0, 8)}...
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div className="flex items-center">
-                        <Box className="h-4 w-4 text-blue-500 mr-2" />
-                        {request.serviceName}
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {request.username}
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
-                      <span className="truncate max-w-xs inline-block" title={request.dockerfilePath}>
-                        {request.dockerfilePath}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {request.bobNumber}
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap">
-                      <StatusBadge status={request.status} />
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <Badge variant={request.baseImageVersion && request.baseImageVersion !== "NA" ? "default" : "secondary"}>
-                        {request.baseImageVersion || "NA"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(request.timestamp).toLocaleString()}
-                    </TableCell>
+                    {columnConfig.id.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
+                        {request.id.slice(0, 8)}...
+                      </TableCell>
+                    )}
+                    {columnConfig.serviceName.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <div className="flex items-center">
+                          <Box className="h-4 w-4 text-blue-500 mr-2" />
+                          {request.serviceName}
+                        </div>
+                      </TableCell>
+                    )}
+                    {columnConfig.username.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {request.username}
+                      </TableCell>
+                    )}
+                    {columnConfig.dockerfilePath.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
+                        <span className="truncate max-w-xs inline-block" title={request.dockerfilePath}>
+                          {request.dockerfilePath}
+                        </span>
+                      </TableCell>
+                    )}
+                    {columnConfig.bobNumber.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {request.bobNumber}
+                      </TableCell>
+                    )}
+                    {columnConfig.status.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap">
+                        <StatusBadge status={request.status} />
+                      </TableCell>
+                    )}
+                    {columnConfig.baseImageVersion.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <Badge variant={request.baseImageVersion && request.baseImageVersion !== "NA" ? "default" : "secondary"}>
+                          {request.baseImageVersion || "NA"}
+                        </Badge>
+                      </TableCell>
+                    )}
+                    {columnConfig.timestamp.visible && (
+                      <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {new Date(request.timestamp).toLocaleString()}
+                      </TableCell>
+                    )}
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm sticky right-0 bg-white border-l border-gray-200">
                       <div className="flex items-center gap-1">
                         <Button
