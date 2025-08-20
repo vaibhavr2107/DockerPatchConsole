@@ -50,3 +50,37 @@ export interface PatchRequestStatus {
   gitlabStatus?: string;
   webUrl?: string;
 }
+
+// Pipeline Artifacts schema
+export const pipelineArtifacts = pgTable("pipeline_artifacts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  pipelineId: text("pipeline_id").notNull(),
+  artifactData: text("artifact_data").notNull(), // JSON string containing artifact information
+  fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
+});
+
+export type PipelineArtifact = typeof pipelineArtifacts.$inferSelect;
+export type InsertPipelineArtifact = typeof pipelineArtifacts.$inferInsert;
+
+// GitLab API artifact types
+export interface GitLabJob {
+  id: number;
+  name: string;
+  status: string;
+  stage: string;
+  web_url: string;
+}
+
+export interface GitLabArtifact {
+  file_type: string;
+  size: number;
+  filename: string;
+  file_format: string;
+}
+
+export interface ArtifactDownloadInfo {
+  jobId: number;
+  jobName: string;
+  artifacts: GitLabArtifact[];
+  downloadUrl: string;
+}

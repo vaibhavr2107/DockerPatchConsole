@@ -442,6 +442,169 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Fetch and store pipeline artifacts
+  app.post("/api/gitlab/docker-patch/:id/fetch-artifacts", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const patchRequest = await storage.getPatchRequest(id);
+      
+      if (!patchRequest) {
+        return res.status(404).json({
+          success: false,
+          message: "Patch request not found",
+        });
+      }
+
+      if (!patchRequest.gitlabPipelineId) {
+        return res.status(400).json({
+          success: false,
+          message: "No GitLab pipeline ID found for this request",
+        });
+      }
+
+      // Check if we already have artifacts for this pipeline
+      const existingArtifact = await storage.getArtifactByPipelineId(patchRequest.gitlabPipelineId);
+      if (existingArtifact) {
+        return res.json({
+          success: true,
+          message: "Artifacts already fetched",
+          artifact: existingArtifact,
+        });
+      }
+
+      // Get pipeline jobs
+      const jobsResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipelines/${patchRequest.gitlabPipelineId}/jobs`, {
+        headers: {
+          'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        },
+      });
+
+      if (!jobsResponse.ok) {
+        throw new Error(`Failed to fetch pipeline jobs: ${jobsResponse.status}`);
+      }
+
+      const jobs = await jobsResponse.json();
+      const artifactData: any[] = [];
+
+      // Process each job to find artifacts
+      for (const job of jobs) {
+        try {
+          // Check if job has artifacts
+          const artifactsResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}/artifacts`, {
+            method: 'HEAD',
+            headers: {
+              'Authorization': `Bearer ${GITLAB_TOKEN}`,
+            },
+          });
+
+          if (artifactsResponse.ok) {
+            // Get artifact info
+            const artifactInfoResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}`, {
+              headers: {
+                'Authorization': `Bearer ${GITLAB_TOKEN}`,
+              },
+            });
+
+            if (artifactInfoResponse.ok) {
+              const jobDetails = await artifactInfoResponse.json();
+              
+              artifactData.push({
+                jobId: job.id,
+                jobName: job.name,
+                jobStatus: job.status,
+                stage: job.stage,
+                webUrl: job.web_url,
+                artifacts: jobDetails.artifacts || [],
+                downloadUrl: `${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/jobs/${job.id}/artifacts`,
+                hasArtifacts: true,
+              });
+            }
+          }
+        } catch (jobError) {
+          console.error(`Error checking artifacts for job ${job.id}:`, jobError);
+          // Continue with other jobs even if one fails
+        }
+      }
+
+      // Store artifact data
+      const artifact = await storage.createArtifact({
+        pipelineId: patchRequest.gitlabPipelineId,
+        artifactData: JSON.stringify({
+          pipelineId: patchRequest.gitlabPipelineId,
+          patchRequestId: id,
+          jobs: artifactData,
+          totalJobs: jobs.length,
+          jobsWithArtifacts: artifactData.length,
+        }),
+      });
+
+      res.json({
+        success: true,
+        message: `Found artifacts in ${artifactData.length} out of ${jobs.length} jobs`,
+        artifact,
+        artifactData: JSON.parse(artifact.artifactData),
+      });
+    } catch (error) {
+      console.error("Error fetching pipeline artifacts:", error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Internal server error",
+      });
+    }
+  });
+
+  // Get all stored artifacts
+  app.get("/api/gitlab/artifacts", async (req, res) => {
+    try {
+      const artifacts = await storage.getAllArtifacts();
+      
+      const processedArtifacts = artifacts.map(artifact => ({
+        ...artifact,
+        artifactData: JSON.parse(artifact.artifactData),
+      }));
+
+      res.json({
+        success: true,
+        artifacts: processedArtifacts,
+      });
+    } catch (error) {
+      console.error("Error getting artifacts:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal server error",
+      });
+    }
+  });
+
+  // Get artifacts for specific pipeline
+  app.get("/api/gitlab/artifacts/:pipelineId", async (req, res) => {
+    try {
+      const { pipelineId } = req.params;
+      const artifact = await storage.getArtifactByPipelineId(pipelineId);
+      
+      if (!artifact) {
+        return res.status(404).json({
+          success: false,
+          message: "No artifacts found for this pipeline",
+        });
+      }
+
+      res.json({
+        success: true,
+        artifact: {
+          ...artifact,
+          artifactData: JSON.parse(artifact.artifactData),
+        },
+      });
+    } catch (error) {
+      console.error("Error getting pipeline artifacts:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal server error",
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

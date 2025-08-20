@@ -1,8 +1,8 @@
-# Container Patching Dashboard
+# Base Image Patching Automation
 
 ## Overview
 
-This is a full-stack web application for managing container patching operations through GitLab CI/CD pipelines. The system allows users to submit patch requests with service credentials and Docker configuration, then tracks the status of automated patching processes. Built with React/TypeScript frontend, Express.js backend, and integrates with GitLab API for pipeline automation.
+This is a full-stack web application for managing base image patching operations through GitLab CI/CD pipelines. The system allows users to submit patch requests with service credentials and Docker configuration, then tracks the status of automated patching processes. Built with React/TypeScript frontend, Express.js backend, and integrates with GitLab API for pipeline automation and artifact management.
 
 ## User Preferences
 
@@ -24,15 +24,22 @@ Preferred communication style: Simple, everyday language.
 - **Validation**: Zod schemas shared between frontend and backend for consistent data validation
 
 ### Database Design
-- **Current**: File-based storage using JSON for patch request persistence
-- **Schema**: Drizzle ORM configured for PostgreSQL migration path with patch requests table
-- **Data Model**: Patch requests contain service name, credentials, Docker configuration, status tracking, and GitLab pipeline references
+- **Current**: File-based storage using JSON for patch request and artifact persistence
+- **Schema**: Drizzle ORM configured for PostgreSQL migration path with patch requests and pipeline artifacts tables
+- **Data Model**: 
+  - Patch requests contain service name, credentials, Docker configuration, status tracking, and GitLab pipeline references
+  - Pipeline artifacts contain pipeline ID, artifact data (JSON), and fetch timestamp with unique ID as primary key
 
 ### API Structure
 - **RESTful Endpoints**: 
   - POST `/api/gitlab/docker-patch` - Create new patch request and trigger pipeline
   - GET `/api/gitlab/docker-patch` - Retrieve all patch requests
   - GET `/api/gitlab/docker-patch/:id/status` - Check individual request status
+  - POST `/api/gitlab/docker-patch/:id/retrigger` - Retrigger pipeline for specific request
+  - POST `/api/gitlab/docker-patch/trigger-all` - Trigger pipelines for all requests
+  - POST `/api/gitlab/docker-patch/:id/fetch-artifacts` - Fetch and store pipeline artifacts
+  - GET `/api/gitlab/artifacts` - Retrieve all stored artifacts
+  - GET `/api/gitlab/artifacts/:pipelineId` - Get artifacts for specific pipeline
 - **Error Handling**: Centralized error middleware with structured JSON responses
 - **Request Logging**: Automatic API request/response logging with performance metrics
 
@@ -45,8 +52,10 @@ Preferred communication style: Simple, everyday language.
 
 ### GitLab Integration
 - **GitLab API**: Automated pipeline triggering and status monitoring
-- **Pipeline Variables**: Service credentials and configuration passed as environment variables
+- **Pipeline Variables**: Service credentials and configuration passed as environment variables (with fallback for permission issues)
 - **Status Tracking**: Real-time pipeline status updates through GitLab API polling
+- **Artifact Management**: Automatic fetching and storage of pipeline artifacts from successful builds
+- **Bulk Operations**: Support for triggering all pipelines simultaneously
 
 ### Database Services
 - **Neon Database**: PostgreSQL hosting service for production deployment

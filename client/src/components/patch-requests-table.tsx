@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink } from "lucide-react";
+import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download, Archive } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -113,6 +113,31 @@ export default function PatchRequestsTable() {
     triggerAllMutation.mutate();
   };
 
+  const fetchArtifactsMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("POST", `/api/gitlab/docker-patch/${id}/fetch-artifacts`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Artifacts Fetched",
+        description: `${data.message}`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/gitlab/docker-patch"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error Fetching Artifacts",
+        description: error instanceof Error ? error.message : "Failed to fetch artifacts",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFetchArtifacts = (id: string) => {
+    fetchArtifactsMutation.mutate(id);
+  };
+
   const requests = data?.requests || [];
 
   return (
@@ -223,6 +248,18 @@ export default function PatchRequestsTable() {
                         <RotateCcw className="h-3 w-3 mr-1" />
                         {request.status === "in_progress" ? "Running" : "Retrigger"}
                       </Button>
+                      {request.status === "completed" && request.gitlabPipelineId && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleFetchArtifacts(request.id)}
+                          disabled={fetchArtifactsMutation.isPending}
+                          className="inline-flex items-center text-xs bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+                        >
+                          <Archive className="h-3 w-3 mr-1" />
+                          {fetchArtifactsMutation.isPending ? "Fetching..." : "Artifacts"}
+                        </Button>
+                      )}
                       {request.gitlabPipelineId && (
                         <Button
                           variant="outline"

@@ -1,5 +1,6 @@
 import PatchRequestForm from "@/components/patch-request-form";
 import PatchRequestsTable from "@/components/patch-requests-table";
+import ArtifactsViewer from "@/components/artifacts-viewer";
 import { Container, Clock } from "lucide-react";
 
 export default function Dashboard() {
@@ -21,7 +22,7 @@ export default function Dashboard() {
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-3">
               <Container className="h-8 w-8 text-blue-600" />
-              <h1 className="text-2xl font-semibold text-gray-900">Container Patching Dashboard</h1>
+              <h1 className="text-2xl font-semibold text-gray-900">Base Image Patching Automation</h1>
             </div>
             <div className="flex items-center space-x-2 text-sm text-gray-500">
               <Clock className="h-4 w-4" />
@@ -37,6 +38,9 @@ export default function Dashboard() {
         
         {/* Patch Requests Table */}
         <PatchRequestsTable />
+        
+        {/* Artifacts Viewer */}
+        <ArtifactsViewer />
       </div>
     </div>
   );
