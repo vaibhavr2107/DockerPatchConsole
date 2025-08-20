@@ -2,7 +2,15 @@
 
 ## Overview
 
-This is a full-stack web application for managing base image patching operations through GitLab CI/CD pipelines. The system allows users to submit patch requests with service credentials and Docker configuration, then tracks the status of automated patching processes. Built with React/TypeScript frontend, Express.js backend, and integrates with GitLab API for pipeline automation and artifact management.
+This is a comprehensive Docker base image patching dashboard that integrates with GitLab CI/CD pipelines for automated deployment management. The system provides:
+
+- **Form-based patch request creation** with OpenShift service credentials and Docker configuration
+- **Real-time pipeline status tracking** and automated artifact processing
+- **Advanced table management** with configurable columns and horizontal scrolling
+- **Admin controls** for editing, deleting, and managing patch requests
+- **Side-by-side layout** optimized for workflow efficiency
+
+Built with modern React/TypeScript frontend, layered Express.js backend architecture, and comprehensive GitLab API integration.
 
 ## User Preferences
 
@@ -18,19 +26,25 @@ Preferred communication style: Simple, everyday language.
   - **Utils Layer** (`utils/`): GitLab API and artifact processing utilities
   - **Config Layer** (`config/`): Environment variables and constants management
 
-### Bug Fixes and Enhancements
-- **Artifact Processing**: Fixed ES module import error (require is not defined) in artifact extraction
-- **Automatic Cleanup**: Added zip file deletion after successful artifact extraction
-- **UI Bug Fix**: Fixed retrigger button state - now tracks individual request loading instead of global state
-- **Admin Features**: Added edit/delete functionality with admin code authentication (code: "9876")
-- **UI Layout Update**: Implemented side-by-side layout with form (20% width) on left and table/artifacts (80% width) on right
-- **3-Dot Menu**: Organized edit, GitLab, artifacts, and delete actions in dropdown menu for cleaner UI
-- **Branding Update**: Changed placeholders from GitLab to OpenShift (username/password fields)
-- **Artifact Viewer Fix**: Fixed JSON string parsing issue so artifact data displays correctly
-- **GitLab URL Fix**: Updated links to use actual project name (vaibhavrblog2-group/vaibhavrblog2-project)
-- **Table Enhancement**: Added username and dockerfile path columns with fixed action column on right
-- **Horizontal Scrolling**: Implemented sticky action column with scrollable content area
-- **Configurable Columns**: Added column visibility toggle system with Settings dropdown menu
+### Recent Enhancements (August 20, 2025)
+
+#### Core Functionality
+- **Artifact Processing**: Fixed ES module import error and implemented automatic zip cleanup
+- **Admin Authentication**: Secure edit/delete operations with admin code "9876"
+- **Pipeline Management**: Individual request tracking with independent loading states
+
+#### User Interface
+- **Side-by-Side Layout**: Form sidebar (20%) with main content area (80%) for optimal workflow
+- **3-Dot Actions Menu**: Organized edit, GitLab, artifacts, and delete actions in dropdown
+- **Configurable Columns**: Toggle visibility of any table column except Actions via Settings dropdown
+- **Horizontal Scrolling**: Sticky action column with scrollable content area
+- **OpenShift Branding**: Updated form placeholders from GitLab to OpenShift terminology
+
+#### Technical Improvements
+- **JSON Parsing**: Fixed artifact data display from database strings to objects
+- **GitLab Integration**: Corrected URLs to use vaibhavrblog2-group/vaibhavrblog2-project
+- **Table Enhancement**: Added username and dockerfile path columns with responsive design
+- **Full-Width Layout**: Removed max-width constraints with configurable padding
 
 ## System Architecture
 

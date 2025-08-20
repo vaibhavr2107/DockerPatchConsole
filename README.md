@@ -1,35 +1,44 @@
-# Base Image Patching Automation
+# Base Image Patching Automation Dashboard
 
-A full-stack web application for managing base image patching operations through GitLab CI/CD pipelines. The system allows users to submit patch requests with service credentials and Docker configuration, then tracks the status of automated patching processes.
+A comprehensive Docker base image patching dashboard with GitLab CI/CD integration, featuring advanced table management, real-time pipeline tracking, and admin controls.
 
 ## Features
 
-- **Patch Request Management**: Submit and track Docker base image patching requests
-- **GitLab Integration**: Automatic pipeline triggering and status monitoring
-- **Artifact Processing**: Download and extract pipeline artifacts with base image version detection
-- **Real-time Status Updates**: Live tracking of pipeline progress and completion
-- **Bulk Operations**: Trigger multiple pipelines simultaneously
-- **Comprehensive Dashboard**: View all patch requests, statuses, and artifacts in one place
+- 🚀 **Automated Pipeline Triggering** - Submit patch requests and trigger GitLab CI/CD pipelines
+- 📊 **Real-time Status Tracking** - Monitor pipeline progress with automatic status updates
+- 🎯 **Configurable Table View** - Toggle column visibility and horizontal scrolling support
+- 🔧 **Admin Controls** - Edit, delete, and manage patch requests with secure authentication
+- 📱 **Responsive Layout** - Optimized side-by-side layout with form sidebar and main content area
+- 🗂️ **Artifact Management** - Automatic artifact download, extraction, and base image version detection
 
-## Tech Stack
+## Quick Start
 
-### Frontend
-- **React 18** with TypeScript
-- **Tailwind CSS** with shadcn/ui components
-- **TanStack React Query** for server state management
-- **React Hook Form** with Zod validation
-- **Wouter** for client-side routing
+```bash
+# Start the development server
+./start.sh
 
-### Backend
-- **Express.js** with TypeScript
-- **File-based storage** (JSON) with PostgreSQL migration path
-- **GitLab API integration** for pipeline management
-- **Artifact processing** with automatic zip extraction
+# Or manually
+npm install
+npm run dev
+```
 
-### Development
-- **Vite** for fast development and building
-- **ESBuild** for TypeScript compilation
-- **Hot Module Replacement** for instant updates
+The application will be available at `http://localhost:5000`
+
+## Technology Stack
+
+- **Frontend**: React 18 + TypeScript + Tailwind CSS + shadcn/ui
+- **Backend**: Express.js + TypeScript with layered architecture
+- **Database**: File-based JSON storage (PostgreSQL ready)
+- **CI/CD**: GitLab API integration for pipeline automation
+- **Development**: Vite with hot module replacement
+
+## Architecture Highlights
+
+- **Layered Backend**: Router → Controller → Service → Utils pattern
+- **Configurable UI**: Toggle any table column visibility except Actions
+- **Admin Security**: Secure operations with admin code authentication (9876)
+- **Side-by-Side Layout**: Form sidebar (20%) with main content area (80%)
+- **Real-time Updates**: Automatic pipeline status monitoring and artifact processing
 
 ## Getting Started
 
@@ -64,20 +73,21 @@ The application will be available at `http://localhost:5000`
 
 ### Creating a Patch Request
 
-1. Fill out the patch request form with:
+1. Use the sidebar form to enter:
    - Service Name
-   - Username and Password (credentials)
+   - OpenShift Username and Password
    - Dockerfile Path
    - BOB Number (build identifier)
 
-2. Submit the form to trigger a GitLab pipeline
+2. Submit to automatically trigger GitLab pipeline
 
-### Monitoring Progress
+### Managing the Dashboard
 
-- View all requests in the dashboard table
-- Check real-time status updates
-- Access GitLab pipeline links directly
-- Download artifacts when available
+- **Column Configuration**: Use Settings dropdown to show/hide any column
+- **Horizontal Scrolling**: Actions stay fixed on right while content scrolls
+- **Real-time Updates**: Status automatically refreshes and fetches artifacts
+- **Admin Actions**: Edit/delete requests with 3-dot menu (requires admin code: 9876)
+- **Bulk Operations**: Trigger all pipelines simultaneously
 
 ### Artifacts
 
