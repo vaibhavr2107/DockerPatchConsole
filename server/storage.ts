@@ -64,6 +64,7 @@ export class FileStorage implements IStorage {
       id,
       status: "in_progress",
       gitlabPipelineId: null,
+      baseImageVersion: null,
       timestamp,
     };
 

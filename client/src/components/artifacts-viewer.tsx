@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 interface ArtifactData {
   pipelineId: string;
   patchRequestId: string;
-  jobs: Array<{
+  jobs?: Array<{
     jobId: number;
     jobName: string;
     jobStatus: string;
@@ -17,8 +17,13 @@ interface ArtifactData {
     downloadUrl: string;
     hasArtifacts: boolean;
   }>;
-  totalJobs: number;
-  jobsWithArtifacts: number;
+  totalJobs?: number;
+  jobsWithArtifacts?: number;
+  // Properties for auto-fetched artifacts
+  autoFetched?: boolean;
+  jobId?: number;
+  jobName?: string;
+  baseImageVersion?: string;
 }
 
 interface Artifact {
@@ -110,12 +115,13 @@ export default function ArtifactsViewer() {
                   </div>
                   <div className="text-right">
                     <Badge variant="outline" className="text-xs">
-                      {artifact.artifactData?.jobsWithArtifacts || 0} / {artifact.artifactData?.totalJobs || 0} jobs with artifacts
+                      {artifact.artifactData?.jobsWithArtifacts || (artifact.artifactData?.autoFetched ? 1 : 0)} / {artifact.artifactData?.totalJobs || (artifact.artifactData?.autoFetched ? 1 : 0)} jobs with artifacts
                     </Badge>
                   </div>
                 </div>
 
-                {artifact.artifactData?.jobs && artifact.artifactData.jobs.length > 0 ? (
+                {/* Handle both data structures: jobs array (detailed) and auto-fetched (simple) */}
+                {artifact.artifactData?.jobs && Array.isArray(artifact.artifactData.jobs) && artifact.artifactData.jobs.length > 0 ? (
                   <div className="space-y-3">
                     {artifact.artifactData.jobs.map((job) => (
                       <div key={job.jobId} className="bg-gray-50 rounded-lg p-4">
@@ -185,6 +191,25 @@ export default function ArtifactsViewer() {
                         )}
                       </div>
                     ))}
+                  </div>
+                ) : artifact.artifactData?.autoFetched ? (
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h4 className="text-sm font-medium text-gray-900">{artifact.artifactData.jobName}</h4>
+                          <Badge variant="default" className="text-xs">
+                            Auto-fetched
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">Job ID: {artifact.artifactData.jobId}</p>
+                        {artifact.artifactData.baseImageVersion && (
+                          <p className="text-xs text-blue-600 mt-1">
+                            Base Image Version: {artifact.artifactData.baseImageVersion}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-4 text-gray-500 text-sm">
