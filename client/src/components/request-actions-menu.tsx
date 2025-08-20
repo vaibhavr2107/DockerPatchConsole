@@ -77,7 +77,7 @@ export default function RequestActionsMenu({ request }: RequestActionsMenuProps)
           {request.gitlabPipelineId && (
             <DropdownMenuItem asChild>
               <a
-                href={`https://gitlab.com/vaibhavrblog2/vaibhavrblog2-project/-/pipelines/${request.gitlabPipelineId}`}
+                href={`https://gitlab.com/vaibhavrblog2-group/vaibhavrblog2-project/-/pipelines/${request.gitlabPipelineId}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="cursor-pointer"
