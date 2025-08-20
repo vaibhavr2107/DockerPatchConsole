@@ -1,9 +1,0 @@
-{
-  "environment": "development",
-  "service_name": "dev-service",
-  "username": "default-user",
-  "password": "default-password",
-  "bob_number": "456",
-  "dockerfile_path": "./Dockerfile",
-  "base_image_version": "6.0.3"
-}

@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import yauzl from 'yauzl';
 import { promisify } from 'util';
@@ -68,7 +69,7 @@ export async function extractZipFile(zipPath: string, extractDir: string): Promi
             
             try {
               await ensureDirectoryExists(fileDir);
-              const writeStream = require('fs').createWriteStream(filePath);
+              const writeStream = fsSync.createWriteStream(filePath);
               
               readStream.pipe(writeStream);
               
@@ -133,5 +134,14 @@ export async function checkIfArtifactExists(pipelineId: string): Promise<boolean
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function deleteZipFile(zipPath: string): Promise<void> {
+  try {
+    await fs.unlink(zipPath);
+    console.log(`🗑️  Deleted zip file: ${zipPath}`);
+  } catch (error) {
+    console.warn(`⚠️  Failed to delete zip file ${zipPath}:`, error);
   }
 }

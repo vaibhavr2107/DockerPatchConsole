@@ -1,7 +1,7 @@
 import { type PipelineArtifact, type InsertPipelineArtifact, type GitLabJob, type ArtifactDownloadInfo } from "@shared/schema";
 import { storage } from "../storage";
 import { getJobsForPipeline, downloadArtifact } from "../utils/gitlab";
-import { saveArtifactFile, extractZipFile, findVariablesFile, extractBaseImageVersion, checkIfArtifactExists } from "../utils/artifacts";
+import { saveArtifactFile, extractZipFile, findVariablesFile, extractBaseImageVersion, checkIfArtifactExists, deleteZipFile } from "../utils/artifacts";
 import { patchRequestService } from "./patchRequestService";
 import path from "path";
 import config from "../config";
@@ -103,6 +103,9 @@ export class ArtifactService {
       console.log('🔄 Extracting artifact...');
       await extractZipFile(artifactPath, extractDir);
       console.log(`✅ Extracted artifact to ${extractDir}`);
+
+      // Delete the zip file after successful extraction
+      await deleteZipFile(artifactPath);
 
       // Look for variables file
       const variablesFile = await findVariablesFile(extractDir);
