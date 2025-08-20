@@ -6,8 +6,66 @@ import { z } from "zod";
 
 // GitLab API configuration
 const GITLAB_URL = process.env.GITLAB_URL || "https://gitlab.com";
-const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "glpat-qbJu0mSYX4cONqgklv6RQG86MQp1OmhxaHhqCw.01.120izg5nu";
+const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "glpat-YQqq1InjkqWW2XCH61WM1m86MQp1OmhxaHhqCw.01.120ji42l3";
 const GITLAB_PROJECT_ID = process.env.GITLAB_PROJECT_ID || "73472795";
+
+async function validateGitLabToken() {
+  console.log("🔍 Validating GitLab token permissions...");
+  
+  try {
+    // Check if we can access the project
+    const projectResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}`, {
+      headers: {
+        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+      },
+    });
+
+    if (!projectResponse.ok) {
+      throw new Error(`Cannot access project: ${projectResponse.status}`);
+    }
+
+    const project = await projectResponse.json();
+    console.log(`✅ Project access confirmed: ${project.name}`);
+
+    // Check user permissions on the project
+    const userResponse = await fetch(`${GITLAB_URL}/api/v4/user`, {
+      headers: {
+        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+      },
+    });
+
+    if (!userResponse.ok) {
+      throw new Error(`Cannot get user info: ${userResponse.status}`);
+    }
+
+    const user = await userResponse.json();
+    console.log(`✅ Token validated for user: ${user.username}`);
+
+    // Check project member permissions
+    const memberResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/members/${user.id}`, {
+      headers: {
+        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+      },
+    });
+
+    if (memberResponse.ok) {
+      const member = await memberResponse.json();
+      console.log(`✅ Access level: ${member.access_level} (30=Developer, 40=Maintainer, 50=Owner)`);
+      
+      if (member.access_level < 40) {
+        console.log("❌ Token needs Maintainer (40) or Owner (50) access level to set pipeline variables");
+        return false;
+      }
+    }
+
+    console.log("✅ GitLab token validation successful - ready to trigger pipelines");
+    return true;
+
+  } catch (error) {
+    console.error("❌ GitLab token validation failed:", error);
+    return false;
+  }
+}
 
 async function triggerGitLabPipeline(variables: Record<string, string>) {
   const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
@@ -49,6 +107,27 @@ async function getGitLabPipelineStatus(pipelineId: string) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Validate GitLab token on startup
+  await validateGitLabToken();
+
+  // Add validation endpoint
+  app.get("/api/gitlab/validate", async (req, res) => {
+    try {
+      const isValid = await validateGitLabToken();
+      res.json({ 
+        success: true, 
+        valid: isValid,
+        message: isValid ? "GitLab token is valid and has required permissions" : "GitLab token validation failed - check console for details"
+      });
+    } catch (error) {
+      res.json({ 
+        success: false, 
+        valid: false, 
+        message: error instanceof Error ? error.message : "Validation error"
+      });
+    }
+  });
+
   // Trigger Docker patch pipeline
   app.post("/api/gitlab/docker-patch", async (req, res) => {
     try {

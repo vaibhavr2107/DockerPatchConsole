@@ -9,5 +9,27 @@
     "status": "failed",
     "gitlabPipelineId": null,
     "timestamp": "2025-08-20T19:38:02.146Z"
+  },
+  {
+    "serviceName": "addon-service",
+    "username": "vaibahv434",
+    "password": "c2RzZHNkc2Rz",
+    "dockerfilePath": "/Dockerfilepath",
+    "bobNumber": "21214",
+    "id": "73f25c44-42a2-4d83-9f76-11c9d34d0cb3",
+    "status": "failed",
+    "gitlabPipelineId": null,
+    "timestamp": "2025-08-20T20:07:53.766Z"
+  },
+  {
+    "serviceName": "addon-service",
+    "username": "vaibahv434",
+    "password": "c2RzZHNkc2Rz",
+    "dockerfilePath": "/Dockerfilepath",
+    "bobNumber": "21214",
+    "id": "fdebe34c-64cf-4df7-b81c-62b6e7fa2d9b",
+    "status": "failed",
+    "gitlabPipelineId": null,
+    "timestamp": "2025-08-20T20:10:00.483Z"
   }
 ]
