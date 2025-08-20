@@ -78,5 +78,17 @@
     "gitlabPipelineId": "1994921833",
     "baseImageVersion": "6.0.3",
     "timestamp": "2025-08-20T21:17:30.215Z"
+  },
+  {
+    "serviceName": "test-service-v10",
+    "username": "vaibahv",
+    "password": "c2RzYWRk",
+    "dockerfilePath": "sdsdsds",
+    "bobNumber": "sdsd",
+    "id": "5cb4ecf9-b66d-45ef-a35b-303fe49baa48",
+    "status": "completed",
+    "gitlabPipelineId": "1994933770",
+    "baseImageVersion": "6.0.3",
+    "timestamp": "2025-08-20T21:27:46.663Z"
   }
 ]
