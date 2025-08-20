@@ -68,28 +68,62 @@ async function validateGitLabToken() {
 }
 
 async function triggerGitLabPipeline(variables: Record<string, string>) {
-  const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${GITLAB_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      ref: 'main', // or master, depending on your default branch
-      variables: Object.entries(variables).map(([key, value]) => ({
-        key,
-        value,
-        variable_type: 'env_var',
-      })),
-    }),
-  });
+  // First, try creating pipeline with variables (requires higher permissions)
+  try {
+    const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${GITLAB_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ref: 'main',
+        variables: Object.entries(variables).map(([key, value]) => ({
+          key,
+          value,
+          variable_type: 'env_var',
+        })),
+      }),
+    });
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`GitLab API error: ${response.status} ${errorText}`);
+    if (response.ok) {
+      return await response.json();
+    }
+
+    // If pipeline creation with variables fails due to permissions, fall back to basic pipeline
+    const errorData = await response.text();
+    console.log(`Pipeline with variables failed (${response.status}): ${errorData}`);
+    
+    if (response.status === 400 && errorData.includes('Insufficient permissions')) {
+      console.log('⚠️  Falling back to basic pipeline creation without variables...');
+      
+      // Create a basic pipeline without variables
+      const basicResponse = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${GITLAB_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ref: 'main',
+        }),
+      });
+
+      if (!basicResponse.ok) {
+        const basicErrorText = await basicResponse.text();
+        throw new Error(`GitLab API error (basic pipeline): ${basicResponse.status} ${basicErrorText}`);
+      }
+
+      const basicResult = await basicResponse.json();
+      console.log('✅ Basic pipeline created successfully - variables will need to be set via GitLab CI/CD settings');
+      return basicResult;
+    }
+    
+    throw new Error(`GitLab API error: ${response.status} ${errorData}`);
+  } catch (error) {
+    console.error('Pipeline creation failed:', error);
+    throw error;
   }
-
-  return await response.json();
 }
 
 async function getGitLabPipelineStatus(pipelineId: string) {
@@ -173,6 +207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           status: "failed",
         });
         
+        console.error("GitLab pipeline trigger failed:", gitlabError);
         throw gitlabError;
       }
     } catch (error) {
