@@ -76,7 +76,7 @@ export default function PatchRequestForm() {
                 name="serviceName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
+                    <FormLabel className="font-semibold">
                       Service Name <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
@@ -92,7 +92,7 @@ export default function PatchRequestForm() {
                 name="bobNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
+                    <FormLabel className="font-semibold">
                       OpenShift BOB Number <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
@@ -110,7 +110,7 @@ export default function PatchRequestForm() {
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
+                    <FormLabel className="font-semibold">
                       Username <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
@@ -126,7 +126,7 @@ export default function PatchRequestForm() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
+                    <FormLabel className="font-semibold">
                       Password <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
@@ -162,7 +162,7 @@ export default function PatchRequestForm() {
               name="dockerfilePath"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="font-semibold">
                     Dockerfile Path <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>

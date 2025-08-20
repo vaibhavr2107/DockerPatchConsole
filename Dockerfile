@@ -1,27 +1,5 @@
-# Multi-stage Docker build for Base Image Patching Automation Dashboard
-FROM node:20-alpine AS base
-
-# Set working directory
-WORKDIR /app
-
-# Install dependencies based on the preferred package manager
-COPY package.json package-lock.json* ./
-RUN npm ci --only=production && npm cache clean --force
-
-# Copy source code
-COPY . .
-
-# Build stage
-FROM base AS builder
-
-# Install all dependencies (including dev dependencies)
-RUN npm ci
-
-# Build the application
-RUN npm run build
-
-# Production stage
-FROM node:20-alpine AS runner
+# Single-stage Docker build for Base Image Patching Automation Dashboard
+FROM node:20-alpine
 
 # Create non-root user for security
 RUN addgroup --system --gid 1001 nodejs
@@ -30,25 +8,24 @@ RUN adduser --system --uid 1001 appuser
 # Set working directory
 WORKDIR /app
 
-# Copy package files
+# Copy package files and install dependencies
 COPY package.json package-lock.json* ./
+RUN npm ci && npm cache clean --force
 
-# Install only production dependencies
-RUN npm ci --only=production && npm cache clean --force
+# Copy source code
+COPY . .
 
-# Copy built application from builder stage
-COPY --from=builder --chown=appuser:nodejs /app/dist ./dist
-COPY --from=builder --chown=appuser:nodejs /app/client/dist ./client/dist
-
-# Copy server source files
-COPY --chown=appuser:nodejs server ./server
-COPY --chown=appuser:nodejs shared ./shared
+# Build the application
+RUN npm run build
 
 # Create data directories for storage
 RUN mkdir -p data/artifacts data/requests && chown -R appuser:nodejs data
 
 # Create directory for TLS certificates (optional)
 RUN mkdir -p certs && chown -R appuser:nodejs certs
+
+# Change ownership of all files to appuser
+RUN chown -R appuser:nodejs /app
 
 # Switch to non-root user
 USER appuser
