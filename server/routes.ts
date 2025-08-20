@@ -370,6 +370,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trigger all pipelines
+  app.post("/api/gitlab/docker-patch/trigger-all", async (req, res) => {
+    try {
+      const allRequests = await storage.getAllPatchRequests();
+      const results: any[] = [];
+      let successCount = 0;
+      let failedCount = 0;
+
+      // Process each request
+      for (const patchRequest of allRequests) {
+        try {
+          // Prepare GitLab pipeline variables
+          const pipelineVariables = {
+            SERVICE_NAME: patchRequest.serviceName,
+            USERNAME: patchRequest.username,
+            PASSWORD: patchRequest.password, // Already base64 encoded
+            DOCKERFILE_PATH: patchRequest.dockerfilePath,
+            BOB_NUMBER: patchRequest.bobNumber,
+            PATCH_REQUEST_ID: patchRequest.id,
+          };
+
+          // Trigger GitLab pipeline
+          const gitlabResponse = await triggerGitLabPipeline(pipelineVariables);
+          
+          // Update patch request with new GitLab pipeline ID
+          await storage.updatePatchRequest(patchRequest.id, {
+            gitlabPipelineId: gitlabResponse.id.toString(),
+            status: 'in_progress',
+          });
+
+          results.push({
+            id: patchRequest.id,
+            serviceName: patchRequest.serviceName,
+            success: true,
+            gitlabPipelineId: gitlabResponse.id,
+            gitlabWebUrl: gitlabResponse.web_url,
+          });
+          successCount++;
+        } catch (error) {
+          // Update status to failed if GitLab trigger fails
+          await storage.updatePatchRequest(patchRequest.id, {
+            status: "failed",
+          });
+          
+          results.push({
+            id: patchRequest.id,
+            serviceName: patchRequest.serviceName,
+            success: false,
+            error: error instanceof Error ? error.message : "Unknown error",
+          });
+          failedCount++;
+          console.error(`Failed to trigger pipeline for ${patchRequest.serviceName}:`, error);
+        }
+      }
+
+      res.json({
+        success: true,
+        message: `Triggered pipelines for ${successCount} requests, ${failedCount} failed`,
+        totalRequests: allRequests.length,
+        successCount,
+        failedCount,
+        results,
+      });
+    } catch (error) {
+      console.error("Error triggering all pipelines:", error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Internal server error",
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

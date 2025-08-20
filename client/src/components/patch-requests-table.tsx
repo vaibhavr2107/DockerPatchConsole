@@ -79,6 +79,27 @@ export default function PatchRequestsTable() {
     },
   });
 
+  const triggerAllMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/gitlab/docker-patch/trigger-all");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "All Pipelines Triggered",
+        description: `${data.successCount} pipelines started successfully, ${data.failedCount} failed`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/gitlab/docker-patch"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error Triggering All Pipelines",
+        description: error instanceof Error ? error.message : "Failed to trigger all pipelines",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleCheckStatus = (id: string) => {
     setRefreshingId(id);
     checkStatusMutation.mutate(id);
@@ -86,6 +107,10 @@ export default function PatchRequestsTable() {
 
   const handleRetrigger = (id: string) => {
     retriggerMutation.mutate(id);
+  };
+
+  const handleTriggerAll = () => {
+    triggerAllMutation.mutate();
   };
 
   const requests = data?.requests || [];
@@ -99,6 +124,16 @@ export default function PatchRequestsTable() {
             <h2 className="text-lg font-medium text-gray-900">Patch Requests History</h2>
           </div>
           <div className="flex items-center space-x-3">
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleTriggerAll}
+              disabled={triggerAllMutation.isPending || requests.length === 0}
+              className="inline-flex items-center"
+            >
+              <RotateCcw className={`h-4 w-4 mr-1 ${triggerAllMutation.isPending ? 'animate-spin' : ''}`} />
+              {triggerAllMutation.isPending ? 'Triggering...' : 'Trigger All Pipelines'}
+            </Button>
             <Button
               variant="outline"
               size="sm"
