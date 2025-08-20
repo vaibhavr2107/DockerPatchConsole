@@ -24,6 +24,21 @@ npm run dev
 
 The application will be available at `http://localhost:5000`
 
+### Docker Deployment
+
+```bash
+# Build and run with Docker Compose (HTTP)
+docker-compose up -d
+
+# Or build and run with HTTPS (requires TLS certificates)
+./scripts/generate-certs.sh  # Generate self-signed certs for development
+docker-compose -f docker-compose.https.yml up -d
+
+# Access the application
+# HTTP: http://localhost:5000
+# HTTPS: https://localhost:8443
+```
+
 ## Technology Stack
 
 - **Frontend**: React 18 + TypeScript + Tailwind CSS + shadcn/ui
@@ -210,17 +225,43 @@ The system passes these variables to GitLab pipelines:
 
 ## Deployment
 
-The application is designed for Replit deployment:
-
+### Replit Deployment
+The application is optimized for Replit:
 1. All dependencies are managed automatically
-2. Uses port 5000 (Replit standard)
+2. Uses port 5000 (HTTP) by default
 3. File-based storage works out of the box
 4. Environment variables configured in Replit Secrets
 
+### Docker Deployment
+```bash
+# HTTP deployment (development)
+docker-compose up -d
+
+# HTTPS deployment (production)
+# 1. Generate or obtain TLS certificates
+./scripts/generate-certs.sh  # For development (self-signed)
+# OR place your CA-signed certificates in ./certs/
+
+# 2. Configure environment variables
+cp .env-sample .env
+# Edit .env with your GitLab credentials and TLS paths
+
+# 3. Start with HTTPS
+docker-compose -f docker-compose.https.yml up -d
+```
+
+### Manual Deployment
 For other platforms:
 - Ensure Node.js 18+ is available
-- Set appropriate environment variables
+- Set appropriate environment variables (see .env-sample)
 - Configure file system permissions for storage
+- For HTTPS: provide TLS certificate and key files
+
+### TLS/HTTPS Configuration
+The application automatically detects TLS configuration:
+- Set `TLS_CRT_PATH` and `TLS_KEY_PATH` environment variables
+- Application will start HTTPS server on port 8443
+- Falls back to HTTP on port 5000 if TLS files are missing
 
 ## Troubleshooting
 

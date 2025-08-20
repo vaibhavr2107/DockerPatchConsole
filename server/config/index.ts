@@ -7,6 +7,13 @@ export const config = {
   host: "0.0.0.0",
   nodeEnv: process.env.NODE_ENV || "development",
   
+  // TLS/HTTPS configuration
+  tls: {
+    certPath: process.env.TLS_CRT_PATH,
+    keyPath: process.env.TLS_KEY_PATH,
+    httpsPort: parseInt(process.env.HTTPS_PORT || "8443", 10),
+  },
+  
   // GitLab configuration
   gitlab: {
     url: process.env.GITLAB_URL || "https://gitlab.com",

@@ -1,0 +1,31 @@
+# Docker Compose configuration for HTTPS deployment
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: base-image-patching-dashboard-https
+    ports:
+      - "8443:8443"  # HTTPS port only
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - HTTPS_PORT=8443
+      - TLS_CRT_PATH=/app/certs/server.crt
+      - TLS_KEY_PATH=/app/certs/server.key
+    env_file:
+      - .env
+    volumes:
+      # Mount data directory for persistent storage
+      - ./data:/app/data
+      # Mount TLS certificates directory (required for HTTPS)
+      - ./certs:/app/certs:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "const https = require('https'); const options = { hostname: 'localhost', port: 8443, path: '/', rejectUnauthorized: false }; https.get(options, (res) => { if (res.statusCode === 200) process.exit(0); else process.exit(1); }).on('error', () => process.exit(1));"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

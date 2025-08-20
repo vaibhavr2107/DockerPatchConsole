@@ -39,6 +39,9 @@ Preferred communication style: Simple, everyday language.
 - **Configurable Columns**: Toggle visibility of any table column except Actions via Settings dropdown
 - **Environment Setup**: Created comprehensive .env-sample file with all configuration options
 - **Start Script**: Enhanced start.sh with environment validation and .env checking
+- **HTTPS Support**: Added TLS/SSL configuration with automatic detection and fallback to HTTP
+- **Docker Integration**: Created Dockerfile, docker-compose files, and certificate generation script
+- **Production Ready**: Multi-stage Docker build with security best practices and health checks
 - **Horizontal Scrolling**: Sticky action column with scrollable content area
 - **OpenShift Branding**: Updated form placeholders from GitLab to OpenShift terminology
 
