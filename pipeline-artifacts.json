@@ -94,5 +94,41 @@
     "artifactData": "{\"jobId\":11085906989,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1994953415/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1994953415/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1994953415/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
     "id": "4e874c98-7b5e-484f-b244-d3e105144e0a",
     "fetchedAt": "2025-08-20T21:50:54.168Z"
+  },
+  {
+    "pipelineId": "1995016176",
+    "artifactData": "{\"jobId\":11086268219,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016176/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016176/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016176/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "3c596456-f7dc-4944-b1c0-9cf5b971e80c",
+    "fetchedAt": "2025-08-20T22:41:30.641Z"
+  },
+  {
+    "pipelineId": "1995016146",
+    "artifactData": "{\"jobId\":11086267974,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016146/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016146/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016146/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "21137ba9-afd6-48b5-b496-c64527895b5a",
+    "fetchedAt": "2025-08-20T22:41:31.081Z"
+  },
+  {
+    "pipelineId": "1995016259",
+    "artifactData": "{\"jobId\":11086268858,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016259/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016259/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016259/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "90aac361-4c18-42f0-8638-d698aea567df",
+    "fetchedAt": "2025-08-20T22:41:32.330Z"
+  },
+  {
+    "pipelineId": "1995016217",
+    "artifactData": "{\"jobId\":11086268501,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016217/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016217/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016217/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "f3e79351-827c-40df-965c-fadd79cdc2f3",
+    "fetchedAt": "2025-08-20T22:41:33.440Z"
+  },
+  {
+    "pipelineId": "1995016332",
+    "artifactData": "{\"jobId\":11086269448,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016332/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016332/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016332/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "66602417-04c0-4d03-9be6-fd84058e9725",
+    "fetchedAt": "2025-08-20T22:41:33.763Z"
+  },
+  {
+    "pipelineId": "1995016283",
+    "artifactData": "{\"jobId\":11086268975,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1995016283/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1995016283/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1995016283/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "10c0f896-f4a4-40b7-b55f-8fcbecdabd7a",
+    "fetchedAt": "2025-08-20T22:41:34.087Z"
   }
 ]
