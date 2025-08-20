@@ -46,5 +46,17 @@
     "artifactData": "{\"pipelineId\":\"1994933770\",\"patchRequestId\":\"5cb4ecf9-b66d-45ef-a35b-303fe49baa48\",\"baseImageVersion\":\"6.0.3\",\"autoFetched\":true,\"jobId\":11085786496,\"jobName\":\"print-variables-dev\"}",
     "id": "a4a163a3-2622-41d4-ac0d-5b5610de917e",
     "fetchedAt": "2025-08-20T21:28:25.934Z"
+  },
+  {
+    "pipelineId": "1994944405",
+    "artifactData": "{\"jobId\":11085856095,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1994944405/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1994944405/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1994944405/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "dfee1e60-be82-430d-9779-606414cd898c",
+    "fetchedAt": "2025-08-20T21:40:39.444Z"
+  },
+  {
+    "pipelineId": "1994944445",
+    "artifactData": "{\"jobId\":11085856339,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1994944445/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1994944445/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1994944445/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "ccd775b1-1389-4f18-a67b-bcccf7def2cf",
+    "fetchedAt": "2025-08-20T21:40:47.281Z"
   }
 ]
