@@ -1,0 +1,66 @@
+# Container Patching Dashboard
+
+## Overview
+
+This is a full-stack web application for managing container patching operations through GitLab CI/CD pipelines. The system allows users to submit patch requests with service credentials and Docker configuration, then tracks the status of automated patching processes. Built with React/TypeScript frontend, Express.js backend, and integrates with GitLab API for pipeline automation.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **React with TypeScript**: Single-page application using functional components and hooks
+- **UI Framework**: Radix UI components with Tailwind CSS styling via shadcn/ui design system
+- **State Management**: TanStack React Query for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
+- **Forms**: React Hook Form with Zod schema validation for type-safe form handling
+
+### Backend Architecture
+- **Express.js Server**: RESTful API with TypeScript support
+- **Development Setup**: Vite integration for hot module replacement in development
+- **Data Storage**: File-based storage system (JSON files) with interface for future database migration
+- **Validation**: Zod schemas shared between frontend and backend for consistent data validation
+
+### Database Design
+- **Current**: File-based storage using JSON for patch request persistence
+- **Schema**: Drizzle ORM configured for PostgreSQL migration path with patch requests table
+- **Data Model**: Patch requests contain service name, credentials, Docker configuration, status tracking, and GitLab pipeline references
+
+### API Structure
+- **RESTful Endpoints**: 
+  - POST `/api/gitlab/docker-patch` - Create new patch request and trigger pipeline
+  - GET `/api/gitlab/docker-patch` - Retrieve all patch requests
+  - GET `/api/gitlab/docker-patch/:id/status` - Check individual request status
+- **Error Handling**: Centralized error middleware with structured JSON responses
+- **Request Logging**: Automatic API request/response logging with performance metrics
+
+### Authentication & Security
+- **Credential Handling**: Base64 encoding for service credentials
+- **Environment Variables**: GitLab API tokens and configuration stored securely
+- **Input Validation**: Comprehensive Zod schema validation on all inputs
+
+## External Dependencies
+
+### GitLab Integration
+- **GitLab API**: Automated pipeline triggering and status monitoring
+- **Pipeline Variables**: Service credentials and configuration passed as environment variables
+- **Status Tracking**: Real-time pipeline status updates through GitLab API polling
+
+### Database Services
+- **Neon Database**: PostgreSQL hosting service for production deployment
+- **Connection Pool**: @neondatabase/serverless for optimized database connections
+- **Migration System**: Drizzle Kit for database schema management
+
+### UI Libraries
+- **Radix UI**: Accessible component primitives for complex UI elements
+- **Tailwind CSS**: Utility-first styling framework with custom design tokens
+- **Lucide React**: Consistent icon system throughout the application
+- **Date-fns**: Date formatting and manipulation utilities
+
+### Development Tools
+- **Vite**: Fast build tool with hot module replacement
+- **TypeScript**: Type safety across frontend and backend
+- **ESBuild**: Production bundle optimization
+- **Replit Integration**: Development environment plugins and error handling

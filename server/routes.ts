@@ -1,0 +1,261 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { triggerPatchSchema } from "@shared/schema";
+import { z } from "zod";
+
+// GitLab API configuration
+const GITLAB_URL = process.env.GITLAB_URL || "https://gitlab.com";
+const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "";
+const GITLAB_PROJECT_ID = process.env.GITLAB_PROJECT_ID || "";
+
+async function triggerGitLabPipeline(variables: Record<string, string>) {
+  const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${GITLAB_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      ref: 'main', // or master, depending on your default branch
+      variables: Object.entries(variables).map(([key, value]) => ({
+        key,
+        value,
+        variable_type: 'env_var',
+      })),
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`GitLab API error: ${response.status} ${errorText}`);
+  }
+
+  return await response.json();
+}
+
+async function getGitLabPipelineStatus(pipelineId: string) {
+  const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipelines/${pipelineId}`, {
+    headers: {
+      'Authorization': `Bearer ${GITLAB_TOKEN}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`GitLab API error: ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Trigger Docker patch pipeline
+  app.post("/api/gitlab/docker-patch", async (req, res) => {
+    try {
+      const validatedData = triggerPatchSchema.parse(req.body);
+      
+      // Encode password to base64
+      const encodedPassword = Buffer.from(validatedData.password).toString('base64');
+      
+      // Create patch request in storage
+      const patchRequest = await storage.createPatchRequest({
+        ...validatedData,
+        password: encodedPassword,
+      });
+
+      // Prepare GitLab pipeline variables
+      const pipelineVariables = {
+        SERVICE_NAME: validatedData.serviceName,
+        USERNAME: validatedData.username,
+        PASSWORD: encodedPassword,
+        DOCKERFILE_PATH: validatedData.dockerfilePath,
+        BOB_NUMBER: validatedData.bobNumber,
+        PATCH_REQUEST_ID: patchRequest.id,
+      };
+
+      try {
+        // Trigger GitLab pipeline
+        const gitlabResponse = await triggerGitLabPipeline(pipelineVariables);
+        
+        // Update patch request with GitLab pipeline ID
+        const updatedRequest = await storage.updatePatchRequest(patchRequest.id, {
+          gitlabPipelineId: gitlabResponse.id.toString(),
+        });
+
+        res.json({
+          success: true,
+          id: patchRequest.id,
+          gitlabPipelineId: gitlabResponse.id,
+          gitlabWebUrl: gitlabResponse.web_url,
+        });
+      } catch (gitlabError) {
+        // Update status to failed if GitLab trigger fails
+        await storage.updatePatchRequest(patchRequest.id, {
+          status: "failed",
+        });
+        
+        throw gitlabError;
+      }
+    } catch (error) {
+      console.error("Error triggering patch pipeline:", error);
+      
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({
+          success: false,
+          message: "Validation error",
+          errors: error.errors,
+        });
+      }
+      
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Internal server error",
+      });
+    }
+  });
+
+  // Get patch request status
+  app.get("/api/gitlab/docker-patch/:id/status", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const patchRequest = await storage.getPatchRequest(id);
+      
+      if (!patchRequest) {
+        return res.status(404).json({
+          success: false,
+          message: "Patch request not found",
+        });
+      }
+
+      let gitlabStatus = null;
+      let webUrl = null;
+
+      // If we have a GitLab pipeline ID, check its status
+      if (patchRequest.gitlabPipelineId) {
+        try {
+          const gitlabResponse = await getGitLabPipelineStatus(patchRequest.gitlabPipelineId);
+          gitlabStatus = gitlabResponse.status;
+          webUrl = gitlabResponse.web_url;
+          
+          // Update local status based on GitLab status
+          let localStatus = patchRequest.status;
+          if (gitlabStatus === 'success') {
+            localStatus = 'completed';
+          } else if (gitlabStatus === 'failed') {
+            localStatus = 'failed';
+          } else if (gitlabStatus === 'running' || gitlabStatus === 'pending') {
+            localStatus = 'in_progress';
+          }
+          
+          // Update if status changed
+          if (localStatus !== patchRequest.status) {
+            await storage.updatePatchRequest(id, { status: localStatus });
+            patchRequest.status = localStatus;
+          }
+        } catch (gitlabError) {
+          console.error("Error fetching GitLab pipeline status:", gitlabError);
+        }
+      }
+
+      res.json({
+        success: true,
+        id: patchRequest.id,
+        status: patchRequest.status,
+        gitlabPipelineId: patchRequest.gitlabPipelineId,
+        gitlabStatus,
+        webUrl,
+        serviceName: patchRequest.serviceName,
+        bobNumber: patchRequest.bobNumber,
+        dockerfilePath: patchRequest.dockerfilePath,
+        timestamp: patchRequest.timestamp,
+      });
+    } catch (error) {
+      console.error("Error getting patch status:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal server error",
+      });
+    }
+  });
+
+  // Get all patch requests
+  app.get("/api/gitlab/docker-patch", async (req, res) => {
+    try {
+      const requests = await storage.getAllPatchRequests();
+      
+      // Sort by timestamp (newest first)
+      const sortedRequests = requests.sort((a, b) => 
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+      
+      res.json({
+        success: true,
+        requests: sortedRequests.map(request => ({
+          id: request.id,
+          serviceName: request.serviceName,
+          bobNumber: request.bobNumber,
+          dockerfilePath: request.dockerfilePath,
+          status: request.status,
+          gitlabPipelineId: request.gitlabPipelineId,
+          timestamp: request.timestamp,
+        })),
+      });
+    } catch (error) {
+      console.error("Error getting patch requests:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal server error",
+      });
+    }
+  });
+
+  // Retrigger pipeline
+  app.post("/api/gitlab/docker-patch/:id/retrigger", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const patchRequest = await storage.getPatchRequest(id);
+      
+      if (!patchRequest) {
+        return res.status(404).json({
+          success: false,
+          message: "Patch request not found",
+        });
+      }
+
+      // Prepare GitLab pipeline variables
+      const pipelineVariables = {
+        SERVICE_NAME: patchRequest.serviceName,
+        USERNAME: patchRequest.username,
+        PASSWORD: patchRequest.password, // Already base64 encoded
+        DOCKERFILE_PATH: patchRequest.dockerfilePath,
+        BOB_NUMBER: patchRequest.bobNumber,
+        PATCH_REQUEST_ID: patchRequest.id,
+      };
+
+      // Trigger new GitLab pipeline
+      const gitlabResponse = await triggerGitLabPipeline(pipelineVariables);
+      
+      // Update patch request
+      await storage.updatePatchRequest(id, {
+        gitlabPipelineId: gitlabResponse.id.toString(),
+        status: "in_progress",
+      });
+
+      res.json({
+        success: true,
+        id: patchRequest.id,
+        gitlabPipelineId: gitlabResponse.id,
+        gitlabWebUrl: gitlabResponse.web_url,
+      });
+    } catch (error) {
+      console.error("Error retriggering pipeline:", error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Internal server error",
+      });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
