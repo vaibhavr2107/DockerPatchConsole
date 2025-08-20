@@ -129,7 +129,7 @@ export default function ArtifactsViewer() {
                 {/* Handle both data structures: jobs array (detailed) and auto-fetched (simple) */}
                 {artifact.artifactData?.jobs && Array.isArray(artifact.artifactData.jobs) && artifact.artifactData.jobs.length > 0 ? (
                   <div className="space-y-3">
-                    {artifact.artifactData.jobs.map((job) => (
+                    {artifact.artifactData.jobs.map((job: any) => (
                       <div key={job.jobId} className="bg-gray-50 rounded-lg p-4">
                         <div className="flex justify-between items-start">
                           <div className="flex-1">

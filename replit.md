@@ -23,7 +23,11 @@ Preferred communication style: Simple, everyday language.
 - **Automatic Cleanup**: Added zip file deletion after successful artifact extraction
 - **UI Bug Fix**: Fixed retrigger button state - now tracks individual request loading instead of global state
 - **Admin Features**: Added edit/delete functionality with admin code authentication (code: "9876")
-- **UI Cleanup**: Removed artifacts button from actions as requested
+- **UI Layout Update**: Implemented side-by-side layout with form (20% width) on left and table/artifacts (80% width) on right
+- **3-Dot Menu**: Organized edit, GitLab, artifacts, and delete actions in dropdown menu for cleaner UI
+- **Branding Update**: Changed placeholders from GitLab to OpenShift (username/password fields)
+- **Artifact Viewer Fix**: Fixed JSON string parsing issue so artifact data displays correctly
+- **GitLab URL Fix**: Updated links to use actual project name (vaibhavrblog2/vaibhavrblog2-project)
 
 ## System Architecture
 

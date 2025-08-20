@@ -33,14 +33,18 @@ export default function Dashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Patch Request Form */}
-        <PatchRequestForm />
-        
-        {/* Patch Requests Table */}
-        <PatchRequestsTable />
-        
-        {/* Artifacts Viewer */}
-        <ArtifactsViewer />
+        <div className="flex gap-6">
+          {/* Left Side - Form (20%) */}
+          <div className="w-1/5 min-w-80">
+            <PatchRequestForm />
+          </div>
+          
+          {/* Right Side - Table and Artifacts (80%) */}
+          <div className="w-4/5">
+            <PatchRequestsTable />
+            <ArtifactsViewer />
+          </div>
+        </div>
       </div>
     </div>
   );

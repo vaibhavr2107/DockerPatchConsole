@@ -69,8 +69,8 @@ export default function PatchRequestForm() {
       
       <CardContent className="p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-4">
               <FormField
                 control={form.control}
                 name="serviceName"
@@ -104,7 +104,7 @@ export default function PatchRequestForm() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
               <FormField
                 control={form.control}
                 name="username"
@@ -114,7 +114,7 @@ export default function PatchRequestForm() {
                       Username <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="GitLab username" {...field} />
+                      <Input placeholder="OpenShift username" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -133,7 +133,7 @@ export default function PatchRequestForm() {
                       <div className="relative">
                         <Input
                           type={showPassword ? "text" : "password"}
-                          placeholder="GitLab password"
+                          placeholder="OpenShift password"
                           {...field}
                         />
                         <Button
