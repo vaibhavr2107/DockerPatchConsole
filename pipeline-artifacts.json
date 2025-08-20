@@ -22,5 +22,11 @@
     "artifactData": "{\"pipelineId\":\"1994873409\",\"patchRequestId\":\"d013376b-b758-44aa-80a8-116e738a5624\",\"jobs\":[{\"jobId\":11085394711,\"jobName\":\"print-variables-dev\",\"jobStatus\":\"success\",\"stage\":\"print\",\"webUrl\":\"https://gitlab.com/vaibhavrblog2-group/vaibhavrblog2-project/-/jobs/11085394711\",\"artifacts\":[{\"file_type\":\"archive\",\"size\":657,\"filename\":\"artifacts.zip\",\"file_format\":\"zip\"},{\"file_type\":\"metadata\",\"size\":197,\"filename\":\"metadata.gz\",\"file_format\":\"gzip\"}],\"downloadUrl\":\"https://gitlab.com//api/v4/projects/73472795/jobs/11085394711/artifacts\",\"hasArtifacts\":true}],\"totalJobs\":1,\"jobsWithArtifacts\":1}",
     "id": "b0ef8225-83fd-4cd3-b579-42c287d45a5e",
     "fetchedAt": "2025-08-20T20:39:54.699Z"
+  },
+  {
+    "pipelineId": "1994897282",
+    "artifactData": "{\"pipelineId\":\"1994897282\",\"patchRequestId\":\"d013376b-b758-44aa-80a8-116e738a5624\",\"baseImageVersion\":\"NA\",\"autoFetched\":true,\"jobId\":11085556815,\"jobName\":\"print-variables-dev\"}",
+    "id": "b5324a8a-ba43-426a-86a8-90c2476035fc",
+    "fetchedAt": "2025-08-20T21:01:03.088Z"
   }
 ]

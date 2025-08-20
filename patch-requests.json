@@ -6,8 +6,8 @@
     "dockerfilePath": "/Dockerfilepath",
     "bobNumber": "21123",
     "id": "6c0b3e34-b95c-43fd-b1a9-e7f3a052bcfb",
-    "status": "in_progress",
-    "gitlabPipelineId": "1994859653",
+    "status": "completed",
+    "gitlabPipelineId": "1994897187",
     "timestamp": "2025-08-20T19:38:02.146Z"
   },
   {
@@ -17,8 +17,8 @@
     "dockerfilePath": "/Dockerfilepath",
     "bobNumber": "21214",
     "id": "73f25c44-42a2-4d83-9f76-11c9d34d0cb3",
-    "status": "in_progress",
-    "gitlabPipelineId": "1994859727",
+    "status": "completed",
+    "gitlabPipelineId": "1994897226",
     "timestamp": "2025-08-20T20:07:53.766Z"
   },
   {
@@ -29,7 +29,7 @@
     "bobNumber": "21214",
     "id": "fdebe34c-64cf-4df7-b81c-62b6e7fa2d9b",
     "status": "completed",
-    "gitlabPipelineId": "1994859796",
+    "gitlabPipelineId": "1994897251",
     "timestamp": "2025-08-20T20:10:00.483Z"
   },
   {
@@ -40,7 +40,8 @@
     "bobNumber": "21123",
     "id": "d013376b-b758-44aa-80a8-116e738a5624",
     "status": "completed",
-    "gitlabPipelineId": "1994873409",
-    "timestamp": "2025-08-20T20:13:29.231Z"
+    "gitlabPipelineId": "1994897282",
+    "timestamp": "2025-08-20T20:13:29.231Z",
+    "baseImageVersion": "NA"
   }
 ]
