@@ -88,5 +88,11 @@
     "artifactData": "{\"jobId\":11085885878,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1994949829/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1994949829/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1994949829/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
     "id": "a10e61c5-7771-47b0-97f8-e1cb9e31b5f3",
     "fetchedAt": "2025-08-20T21:43:06.254Z"
+  },
+  {
+    "pipelineId": "1994953415",
+    "artifactData": "{\"jobId\":11085906989,\"downloadPath\":\"/home/runner/workspace/data/artifacts/1994953415/artifacts.zip\",\"extractPath\":\"/home/runner/workspace/data/artifacts/1994953415/extracted\",\"variablesFile\":\"/home/runner/workspace/data/artifacts/1994953415/extracted/variables_output.json\",\"baseImageVersion\":\"6.0.3\"}",
+    "id": "4e874c98-7b5e-484f-b244-d3e105144e0a",
+    "fetchedAt": "2025-08-20T21:50:54.168Z"
   }
 ]

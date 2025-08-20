@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download } from "lucide-react";
+import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download, MoreVertical } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import StatusBadge from "@/components/ui/status-badge";
-import AdminActions from "@/components/admin-actions";
+import RequestActionsMenu from "@/components/request-actions-menu";
 
 interface PatchRequest {
   id: string;
@@ -243,25 +243,7 @@ export default function PatchRequestsTable() {
                           {retriggeringId === request.id ? "Retriggering..." : request.status === "in_progress" ? "Running" : "Retrigger"}
                         </Button>
                         
-                        <AdminActions request={request} />
-
-                        {request.gitlabPipelineId && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                            className="inline-flex items-center text-xs bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                          >
-                            <a
-                              href={`https://gitlab.com/your-project/-/pipelines/${request.gitlabPipelineId}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <ExternalLink className="h-3 w-3 mr-1" />
-                              GitLab
-                            </a>
-                          </Button>
-                        )}
+                        <RequestActionsMenu request={request} />
                       </div>
                     </TableCell>
                   </TableRow>

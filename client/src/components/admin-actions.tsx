@@ -1,15 +1,13 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Edit, Trash2, X } from "lucide-react";
 import { z } from "zod";
 import { triggerPatchSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
@@ -35,11 +33,13 @@ interface PatchRequest {
 
 interface AdminActionsProps {
   request: PatchRequest;
+  editOpen: boolean;
+  setEditOpen: (open: boolean) => void;
+  deleteOpen: boolean;
+  setDeleteOpen: (open: boolean) => void;
 }
 
-export default function AdminActions({ request }: AdminActionsProps) {
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+export default function AdminActions({ request, editOpen, setEditOpen, deleteOpen, setDeleteOpen }: AdminActionsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -117,18 +117,8 @@ export default function AdminActions({ request }: AdminActionsProps) {
   };
 
   return (
-    <div className="flex space-x-1">
+    <div>
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="inline-flex items-center text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-          >
-            <Edit className="h-3 w-3 mr-1" />
-            Edit
-          </Button>
-        </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Edit Patch Request</DialogTitle>
@@ -232,16 +222,6 @@ export default function AdminActions({ request }: AdminActionsProps) {
       </Dialog>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="inline-flex items-center text-xs bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
-          >
-            <Trash2 className="h-3 w-3 mr-1" />
-            Delete
-          </Button>
-        </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Delete Patch Request</DialogTitle>
