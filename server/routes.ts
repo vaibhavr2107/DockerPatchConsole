@@ -6,8 +6,8 @@ import { z } from "zod";
 
 // GitLab API configuration
 const GITLAB_URL = process.env.GITLAB_URL || "https://gitlab.com";
-const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "";
-const GITLAB_PROJECT_ID = process.env.GITLAB_PROJECT_ID || "";
+const GITLAB_TOKEN = process.env.GITLAB_TOKEN || "glpat-qbJu0mSYX4cONqgklv6RQG86MQp1OmhxaHhqCw.01.120izg5nu";
+const GITLAB_PROJECT_ID = process.env.GITLAB_PROJECT_ID || "73472795";
 
 async function triggerGitLabPipeline(variables: Record<string, string>) {
   const response = await fetch(`${GITLAB_URL}/api/v4/projects/${GITLAB_PROJECT_ID}/pipeline`, {
