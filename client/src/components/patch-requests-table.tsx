@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download, Archive } from "lucide-react";
+import { RefreshCw, List, Info, RotateCcw, Box, ExternalLink, Download } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -9,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import StatusBadge from "@/components/ui/status-badge";
+import AdminActions from "@/components/admin-actions";
 
 interface PatchRequest {
   id: string;
   serviceName: string;
+  username: string;
   bobNumber: string;
   dockerfilePath: string;
   status: string;
@@ -28,6 +30,7 @@ interface PatchRequestsResponse {
 
 export default function PatchRequestsTable() {
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [retriggeringId, setRetriggeringId] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -78,6 +81,9 @@ export default function PatchRequestsTable() {
         variant: "destructive",
       });
     },
+    onSettled: () => {
+      setRetriggeringId(null);
+    },
   });
 
   const triggerAllMutation = useMutation({
@@ -107,6 +113,7 @@ export default function PatchRequestsTable() {
   };
 
   const handleRetrigger = (id: string) => {
+    setRetriggeringId(id);
     retriggerMutation.mutate(id);
   };
 
@@ -114,30 +121,7 @@ export default function PatchRequestsTable() {
     triggerAllMutation.mutate();
   };
 
-  const fetchArtifactsMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await apiRequest("POST", `/api/gitlab/docker-patch/${id}/fetch-artifacts`);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Artifacts Fetched",
-        description: `${data.message}`,
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/gitlab/docker-patch"] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error Fetching Artifacts",
-        description: error instanceof Error ? error.message : "Failed to fetch artifacts",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const handleFetchArtifacts = (id: string) => {
-    fetchArtifactsMutation.mutate(id);
-  };
 
   const requests = data?.requests || [];
 
@@ -236,56 +220,49 @@ export default function PatchRequestsTable() {
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(request.timestamp).toLocaleString()}
                     </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleCheckStatus(request.id)}
-                        disabled={refreshingId === request.id}
-                        className="inline-flex items-center text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                      >
-                        <Info className="h-3 w-3 mr-1" />
-                        {refreshingId === request.id ? "Checking..." : "Status"}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleRetrigger(request.id)}
-                        disabled={request.status === "in_progress" || retriggerMutation.isPending}
-                        className="inline-flex items-center text-xs bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 disabled:bg-gray-50 disabled:text-gray-500 disabled:border-gray-200"
-                      >
-                        <RotateCcw className="h-3 w-3 mr-1" />
-                        {request.status === "in_progress" ? "Running" : "Retrigger"}
-                      </Button>
-                      {request.status === "completed" && request.gitlabPipelineId && (
+                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm">
+                      <div className="flex flex-wrap gap-1">
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleFetchArtifacts(request.id)}
-                          disabled={fetchArtifactsMutation.isPending}
-                          className="inline-flex items-center text-xs bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+                          onClick={() => handleCheckStatus(request.id)}
+                          disabled={refreshingId === request.id}
+                          className="inline-flex items-center text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
                         >
-                          <Archive className="h-3 w-3 mr-1" />
-                          {fetchArtifactsMutation.isPending ? "Fetching..." : "Artifacts"}
+                          <Info className="h-3 w-3 mr-1" />
+                          {refreshingId === request.id ? "Checking..." : "Status"}
                         </Button>
-                      )}
-                      {request.gitlabPipelineId && (
                         <Button
                           variant="outline"
                           size="sm"
-                          asChild
-                          className="inline-flex items-center text-xs bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                          onClick={() => handleRetrigger(request.id)}
+                          disabled={request.status === "in_progress" || retriggeringId === request.id}
+                          className="inline-flex items-center text-xs bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 disabled:bg-gray-50 disabled:text-gray-500 disabled:border-gray-200"
                         >
-                          <a
-                            href={`https://gitlab.com/your-project/-/pipelines/${request.gitlabPipelineId}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <RotateCcw className="h-3 w-3 mr-1" />
+                          {retriggeringId === request.id ? "Retriggering..." : request.status === "in_progress" ? "Running" : "Retrigger"}
+                        </Button>
+                        
+                        <AdminActions request={request} />
+
+                        {request.gitlabPipelineId && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                            className="inline-flex items-center text-xs bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                           >
-                            <ExternalLink className="h-3 w-3 mr-1" />
-                            GitLab
-                          </a>
-                        </Button>
-                      )}
+                            <a
+                              href={`https://gitlab.com/your-project/-/pipelines/${request.gitlabPipelineId}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <ExternalLink className="h-3 w-3 mr-1" />
+                              GitLab
+                            </a>
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))

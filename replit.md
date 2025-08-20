@@ -8,6 +8,23 @@ This is a full-stack web application for managing base image patching operations
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Backend Restructuring (August 20, 2025)
+- **Layered Architecture Implementation**: Restructured backend from monolithic routes.ts to proper layered architecture
+  - **Router Layer** (`routes/`): Express routes delegation to controllers
+  - **Controller Layer** (`controllers/`): Request/response handling and HTTP formatting  
+  - **Service Layer** (`services/`): Business logic implementation
+  - **Utils Layer** (`utils/`): GitLab API and artifact processing utilities
+  - **Config Layer** (`config/`): Environment variables and constants management
+
+### Bug Fixes and Enhancements
+- **Artifact Processing**: Fixed ES module import error (require is not defined) in artifact extraction
+- **Automatic Cleanup**: Added zip file deletion after successful artifact extraction
+- **UI Bug Fix**: Fixed retrigger button state - now tracks individual request loading instead of global state
+- **Admin Features**: Added edit/delete functionality with admin code authentication (code: "9876")
+- **UI Cleanup**: Removed artifacts button from actions as requested
+
 ## System Architecture
 
 ### Frontend Architecture

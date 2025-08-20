@@ -157,6 +157,14 @@ export class PatchRequestService {
   async updateBaseImageVersion(id: string, version: string): Promise<PatchRequest | undefined> {
     return await storage.updateBaseImageVersion(id, version);
   }
+
+  async updatePatchRequest(id: string, updates: Partial<PatchRequest>): Promise<PatchRequest | undefined> {
+    return await storage.updatePatchRequest(id, updates);
+  }
+
+  async deletePatchRequest(id: string): Promise<boolean> {
+    return await storage.deletePatchRequest(id);
+  }
 }
 
 export const patchRequestService = new PatchRequestService();

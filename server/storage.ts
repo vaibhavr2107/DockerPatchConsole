@@ -9,6 +9,7 @@ export interface IStorage {
   createPatchRequest(request: InsertPatchRequest): Promise<PatchRequest>;
   updatePatchRequest(id: string, updates: Partial<PatchRequest>): Promise<PatchRequest | undefined>;
   updateBaseImageVersion(id: string, version: string): Promise<PatchRequest | undefined>;
+  deletePatchRequest(id: string): Promise<boolean>;
   
   // Artifact storage methods
   createArtifact(artifact: InsertPipelineArtifact): Promise<PipelineArtifact>;
@@ -114,6 +115,19 @@ export class FileStorage implements IStorage {
 
   async updateBaseImageVersion(id: string, version: string): Promise<PatchRequest | undefined> {
     return await this.updatePatchRequest(id, { baseImageVersion: version });
+  }
+
+  async deletePatchRequest(id: string): Promise<boolean> {
+    const data = await this.readData();
+    const index = data.findIndex(request => request.id === id);
+    
+    if (index === -1) {
+      return false;
+    }
+
+    data.splice(index, 1);
+    await this.writeData(data);
+    return true;
   }
 }
 

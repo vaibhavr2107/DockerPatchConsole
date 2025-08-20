@@ -1,0 +1,6 @@
+Environment: development
+Service Name: dev-service
+Username: default-user
+Password: default-password
+Bob Number: 456
+Dockerfile Path: ./Dockerfile
