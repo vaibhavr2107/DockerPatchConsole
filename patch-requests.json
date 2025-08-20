@@ -31,5 +31,16 @@
     "status": "failed",
     "gitlabPipelineId": null,
     "timestamp": "2025-08-20T20:10:00.483Z"
+  },
+  {
+    "serviceName": "test-service-v1",
+    "username": "vaibahv434",
+    "password": "d2V3ZXc=",
+    "dockerfilePath": "/Dockerfilepath",
+    "bobNumber": "21123",
+    "id": "d013376b-b758-44aa-80a8-116e738a5624",
+    "status": "failed",
+    "gitlabPipelineId": null,
+    "timestamp": "2025-08-20T20:13:29.231Z"
   }
 ]
