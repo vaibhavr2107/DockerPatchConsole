@@ -171,6 +171,12 @@ export default function PatchRequestsTable() {
                   Service Name
                 </TableHead>
                 <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Username
+                </TableHead>
+                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Dockerfile Path
+                </TableHead>
+                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   BOB Number
                 </TableHead>
                 <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -182,7 +188,7 @@ export default function PatchRequestsTable() {
                 <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Timestamp
                 </TableHead>
-                <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <TableHead className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider sticky right-0 bg-gray-50 border-l border-gray-200">
                   Actions
                 </TableHead>
               </TableRow>
@@ -190,7 +196,7 @@ export default function PatchRequestsTable() {
             <TableBody>
               {requests.length === 0 && !isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                  <TableCell colSpan={9} className="px-6 py-8 text-center text-gray-500">
                     No patch requests found. Create your first patch request using the form above.
                   </TableCell>
                 </TableRow>
@@ -207,6 +213,14 @@ export default function PatchRequestsTable() {
                       </div>
                     </TableCell>
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {request.username}
+                    </TableCell>
+                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
+                      <span className="truncate max-w-xs inline-block" title={request.dockerfilePath}>
+                        {request.dockerfilePath}
+                      </span>
+                    </TableCell>
+                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {request.bobNumber}
                     </TableCell>
                     <TableCell className="px-6 py-4 whitespace-nowrap">
@@ -220,7 +234,7 @@ export default function PatchRequestsTable() {
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(request.timestamp).toLocaleString()}
                     </TableCell>
-                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm">
+                    <TableCell className="px-6 py-4 whitespace-nowrap text-sm sticky right-0 bg-white border-l border-gray-200">
                       <div className="flex items-center gap-1">
                         <Button
                           variant="outline"

@@ -27,7 +27,9 @@ Preferred communication style: Simple, everyday language.
 - **3-Dot Menu**: Organized edit, GitLab, artifacts, and delete actions in dropdown menu for cleaner UI
 - **Branding Update**: Changed placeholders from GitLab to OpenShift (username/password fields)
 - **Artifact Viewer Fix**: Fixed JSON string parsing issue so artifact data displays correctly
-- **GitLab URL Fix**: Updated links to use actual project name (vaibhavrblog2/vaibhavrblog2-project)
+- **GitLab URL Fix**: Updated links to use actual project name (vaibhavrblog2-group/vaibhavrblog2-project)
+- **Table Enhancement**: Added username and dockerfile path columns with fixed action column on right
+- **Horizontal Scrolling**: Implemented sticky action column with scrollable content area
 
 ## System Architecture
 
