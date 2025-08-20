@@ -29,7 +29,7 @@ interface ArtifactData {
 interface Artifact {
   id: string;
   pipelineId: string;
-  artifactData: ArtifactData;
+  artifactData: ArtifactData | string; // Can be string from DB or parsed object
   fetchedAt: string;
 }
 
@@ -43,7 +43,13 @@ export default function ArtifactsViewer() {
     queryKey: ["/api/gitlab/artifacts"],
   });
 
-  const artifacts = data?.artifacts || [];
+  // Parse artifact data if it's a string (from database)
+  const artifacts = (data?.artifacts || []).map(artifact => ({
+    ...artifact,
+    artifactData: typeof artifact.artifactData === 'string' 
+      ? JSON.parse(artifact.artifactData) 
+      : artifact.artifactData
+  }));
 
   if (error) {
     return (

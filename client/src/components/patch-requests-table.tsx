@@ -221,7 +221,7 @@ export default function PatchRequestsTable() {
                       {new Date(request.timestamp).toLocaleString()}
                     </TableCell>
                     <TableCell className="px-6 py-4 whitespace-nowrap text-sm">
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex items-center gap-1">
                         <Button
                           variant="outline"
                           size="sm"

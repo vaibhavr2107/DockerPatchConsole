@@ -1,17 +1,5 @@
 [
   {
-    "serviceName": "test-service",
-    "username": "vaibahv",
-    "password": "MjMyMzIz",
-    "dockerfilePath": "/Dockerfilepath",
-    "bobNumber": "21123",
-    "id": "6c0b3e34-b95c-43fd-b1a9-e7f3a052bcfb",
-    "status": "in_progress",
-    "gitlabPipelineId": "1994960845",
-    "timestamp": "2025-08-20T19:38:02.146Z",
-    "baseImageVersion": "6.0.3"
-  },
-  {
     "serviceName": "addon-service",
     "username": "vaibahv434",
     "password": "c2RzZHNkc2Rz",
